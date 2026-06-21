@@ -1,7 +1,7 @@
 import os
 import asyncio
 
-from SR import link_check, que, player, playlist_randomizer
+from SR import player, link_check, playlist_randomizer, que
 
 from dotenv import load_dotenv
 from twitchio.ext import commands
@@ -65,7 +65,7 @@ async def volume(ctx):
         await ctx.send("Nice try rascal")
 
 @bot.command()
-async def pause(ctx):
+async def skip(ctx):
     if ctx.author.name.lower() in users_with_perms:
         player.player.stop()
     else:

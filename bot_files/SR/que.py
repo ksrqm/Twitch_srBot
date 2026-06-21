@@ -1,6 +1,7 @@
 import os
 from dotenv import load_dotenv
 from SR import playlist_randomizer
+
 load_dotenv()
 song_queue = []
 songs_per_user = 1
