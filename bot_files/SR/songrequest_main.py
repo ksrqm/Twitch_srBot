@@ -1,6 +1,6 @@
-from bot_files.events_and_commands.bot_events import bot as event
-from bot_files.events_and_commands.bot_commands import bot as command
+# importing these modules registers the bot's events and commands
+from bot_files.events_and_commands import bot_events, bot_commands  # noqa: F401
+from bot_files.SR.bot_setup import bot
 
 if __name__ == "__main__":
-    event.run()
-    command.run()
+    bot.run()

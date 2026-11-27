@@ -3,14 +3,22 @@ import asyncio
 from bot_files.SR.player import player_local, player_youtube
 
 from bot_files.SR import que
+from bot_files.logger import log_returns
 
 async def player_loop():
     while True:
-        song = que.get_next_song()
-        if song:
-            if isinstance(song, dict):
-                await player_youtube.play(song)
+        try:
+            song = que.get_next_song()
+            if song:
+                if isinstance(song, dict):
+                    await player_youtube.play(song)
+                else:
+                    await player_local.play_local(song)
             else:
-                await player_local.play_local(song)
-        else:
-            await asyncio.sleep(5)
+                await asyncio.sleep(5)
+        except asyncio.CancelledError:
+            raise
+        except Exception as e:
+            # one bad song must not kill the player for the rest of the stream
+            log_returns.log_answer(f"Player error: {e}")
+            await asyncio.sleep(2)

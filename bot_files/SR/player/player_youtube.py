@@ -12,6 +12,7 @@ def get_audio_url(link):
         "format": "bestaudio",
         "quiet": True,
         "no_warnings": True,
+        "noplaylist": True,
     }
     with yt_dlp.YoutubeDL(options) as ydl:
         info = ydl.extract_info(link, download=False)
@@ -19,7 +20,8 @@ def get_audio_url(link):
     return info["url"]
 
 async def play(song):
-    audio_url = get_audio_url(song["link"])
+    # yt-dlp is blocking; keep it off the event loop so chat keeps working
+    audio_url = await asyncio.to_thread(get_audio_url, song["link"])
     log_returns.log_play_youtube(song["link"], song["title"])
     player_setup.player.play_media(audio_url)
     player_setup.player.current_song = song["link"]
