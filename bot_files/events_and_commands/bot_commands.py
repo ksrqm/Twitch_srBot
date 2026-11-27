@@ -1,73 +1,116 @@
-from bot_files.SR import link_check, que
+from bot_files.SR import cooldowns, link_check, que
 from bot_files.SR.bot_setup import bot, channel, users_with_perms
 from bot_files.SR.player import player_setup
 from bot_files.logger import log_returns
-from bot_files.logger.log_returns import log_answer
+
+SONG_USER_COOLDOWN = 15      # seconds between !song from the same viewer
+SONG_GLOBAL_COOLDOWN = 3     # seconds between !song from anyone
+RASCAL_REPLY_COOLDOWN = 60   # reply to a denied viewer at most once a minute
+
+
+async def reply(ctx, text):
+    await ctx.send(text)
+    log_returns.log_answer(text)
+
+
+async def rascal(ctx):
+    # don't let a viewer make the bot spam chat by hammering a mod command
+    if cooldowns.allow((("rascal", ctx.author.name.lower()), RASCAL_REPLY_COOLDOWN)):
+        await reply(ctx, "Nice try rascal")
+
+
+def is_streamer(ctx):
+    return ctx.author.name.lower() == channel
+
+
+def has_perms(ctx):
+    return ctx.author.name.lower() in users_with_perms
+
 
 ############################################################################
 ################################ FOR STREAMER ##############################
 ############################################################################
 @bot.command()
 async def volume(ctx):
-    if ctx.author.name.lower() == channel:
-        args = ctx.message.content.split()
+    if not is_streamer(ctx):
+        log_returns.log_volume(True, None, ctx.author.name)
+        await rascal(ctx)
+        return
 
-        if len(args) < 2:
-            return
+    args = ctx.message.content.split()
+    if len(args) < 2:
+        return
 
+    try:
         vol_arg = int(args[1])
-        player_setup.player.set_volume(vol_arg)
-        log_returns.log_volume(False, vol_arg, ctx.author.name)
-    else:
-        await ctx.send("Nice try rascal")
-        log_returns.log_volume(False, None, ctx.author.name)
+    except ValueError:
+        await reply(ctx, "Usage: !volume <0-100>")
+        return
+
+    vol_arg = max(0, min(100, vol_arg))
+    player_setup.player.set_volume(vol_arg)
+    log_returns.log_volume(False, vol_arg, ctx.author.name)
 ############################################################################
 ################################ FOR MODS ##################################
 ############################################################################
 @bot.command()
 async def pause(ctx):
-    if ctx.author.name.lower() in users_with_perms:
+    if has_perms(ctx):
         player_setup.player.pause()
         log_returns.log_pause(False, player_setup.player.is_playing(), ctx.author.name)
     else:
-        await ctx.send("Nice try rascal")
         log_returns.log_pause(True, player_setup.player.is_playing(), ctx.author.name)
+        await rascal(ctx)
 
 
 @bot.command()
 async def skip(ctx):
-    if ctx.author.name.lower() in users_with_perms:
+    if has_perms(ctx):
         player_setup.player.skip_song()
         log_returns.log_skip(False, ctx.author.name)
     else:
-        await ctx.send("Nice try rascal")
         log_returns.log_skip(True, ctx.author.name)
+        await rascal(ctx)
 ############################################################################
 ############################# FOR EVERYONE #################################
 ############################################################################
 @bot.command()
 async def song(ctx):
+    login = ctx.author.name.lower()
+    if not cooldowns.allow(
+        (("song", login), SONG_USER_COOLDOWN),
+        (("song", "*"), SONG_GLOBAL_COOLDOWN),
+    ):
+        return  # stay silent so chat isn't spammed
+
+    # cheap checks first, before the slow yt-dlp lookup
+    if que.is_full():
+        await reply(ctx, "Queue is full, try again later")
+        return
+    if not que.user_can_add(ctx):
+        await reply(ctx, "Song limit per user exceeded")
+        return
+
     try:
         request = await link_check.handle_song(ctx)
     except ValueError:
-        answer = "Invalid link"
-        await ctx.send(answer)
-        log_returns.log_answer(answer)
+        await reply(ctx, "Invalid link")
         return
 
-    if request:
-        added = que.add_to_queue(request, ctx)
-        log_returns.log_song(request['title'], request['user'], request['link'])
+    if not request:
+        return  # handle_song already answered (filtered or lookup failed)
 
-        answer = (
-            f"Added to queue: {request['title']} | "
-            f"requested by {request['user']} | "
-            f"{request['link']}")
-        await ctx.send(answer)
-        log_returns.log_answer(answer)
+    # re-check: the queue may have changed while the lookup was running
+    if not que.add_to_queue(request, ctx):
+        await reply(ctx, "Song limit per user exceeded")
+        return
 
-        if not added:
-            await ctx.send(f"Song limit per user exceeded")
+    log_returns.log_song(request["title"], request["user"], request["link"])
+    await reply(
+        ctx,
+        f"Added to queue: {request['title']} | "
+        f"requested by {request['user']} | {request['link']}",
+    )
 
 
 @bot.command()
@@ -75,26 +118,17 @@ async def queue(ctx):
     log_returns.log_queue(ctx.author.name)
     songs = que.get_queue()
 
-    if len(songs) == 0:
-        answer = "Queue is empty"
-        await ctx.send(answer)
-        log_returns.log_answer(answer)
+    if not songs:
+        await reply(ctx, "Queue is empty")
         return
-    elif len(songs) > 3:
-        text = " | ".join(song["title"] for song in songs[:3]) + f" | and {len(songs)-3} more"
-        answer = f"Queue: {text}"
-        await ctx.send(answer)
-        log_returns.log_answer(answer)
-    else:
-        text = " | ".join(song["title"] for song in songs[:3])
-        answer = f"Queue: {text}"
-        await ctx.send(answer)
-        log_returns.log_answer(answer)
+
+    text = " | ".join(s["title"] for s in songs[:3])
+    if len(songs) > 3:
+        text += f" | and {len(songs) - 3} more"
+    await reply(ctx, f"Queue: {text}")
 
 
 @bot.command()
 async def current(ctx):
-    answer = f"Currently playing: {player_setup.player.current_song}"
     log_returns.log_current(ctx.author.name)
-    await ctx.send(answer)
-    log_returns.log_answer(answer)
+    await reply(ctx, f"Currently playing: {player_setup.player.current_song}")

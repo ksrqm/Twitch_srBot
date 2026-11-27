@@ -8,16 +8,24 @@ from bot_files.logger import current_time
 load_dotenv()
 song_queue = []
 songs_per_user = 1
+MAX_QUEUE_SIZE = 20
+
+
+def is_full():
+    return len(song_queue) >= MAX_QUEUE_SIZE
+
+
+def user_can_add(ctx):
+    name = ctx.author.name.lower()
+    if name == (os.getenv("TWITCH_CHANNEL") or "").strip().lower():
+        return True
+    user_songs = sum(1 for queued in song_queue if queued["login"] == name)
+    return user_songs < songs_per_user
+
 
 def add_to_queue(song, ctx):
-    streamer = os.getenv("TWITCH_CHANNEL")
-    if ctx.author.name.lower() != streamer:
-        user_songs = sum(
-            1 for queued_song in song_queue
-            if queued_song["user"].lower() == ctx.author.name.lower()
-        )
-        if user_songs >= songs_per_user:
-            return False
+    if is_full() or not user_can_add(ctx):
+        return False
     song_queue.append(song)
 
     current_time.log_time(

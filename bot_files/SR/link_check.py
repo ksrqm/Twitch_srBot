@@ -1,3 +1,6 @@
+import asyncio
+import re
+
 import yt_dlp
 
 from urllib.parse import urlparse, parse_qs
@@ -6,83 +9,118 @@ from bot_files.logger import log_returns
 
 
 supported_hostnames = {
-        "www.youtube.com",
-        "youtube.com",
-        "youtu.be",
-        "music.youtube.com"
-    }
+    "www.youtube.com",
+    "youtube.com",
+    "youtu.be",
+    "music.youtube.com",
+    "m.youtube.com",
+}
 
-async def handle_song(ctx):
-    args = ctx.message.content.split(" ")
-    validate_link(args)
-    link = clean_link(args[1])
+MAX_SONG_SECONDS = 480
+MAX_TITLE_LENGTH = 100
+LOOKUP_TIMEOUT_SECONDS = 30
 
-    if not link.startswith(("http://", "https://")):
-        link = "https://" + link
+BANNED_WORDS = ["nigga", "nigger", "niggas", "niggers"]
 
-    print("________________________________________________________________________________")
-    log_returns.log_answer(
-        f"CHECKING LINK: {link}"
-    )
+VIDEO_ID = re.compile(r"^[A-Za-z0-9_-]{11}$")
 
-    try:
-        with yt_dlp.YoutubeDL({
-            "quiet": True,
-            "no_warnings": True
-        }) as ydl:
-            info = ydl.extract_info(link, download=False)
-
-        song_info = {
-            "title": info.get("title"),
-            "duration": info.get("duration"),
-            "link": link,
-            "user": ctx.author.display_name
-        }
-        answer = filter_song(song_info)
-
-        if answer:
-            await ctx.send(answer)
-            log_returns.log_answer(answer)
-            return False
-
-        return song_info
-
-    except Exception as e:
-        return False
-
-def validate_link(args):
-    if len(args) < 2:
-        print(f"________________________________________________________________________________\nInvalid link")
-        raise ValueError
-
-    parsed = urlparse(args[1])
-
-    if not parsed.hostname in supported_hostnames or not parsed.hostname:
-        print(f"________________________________________________________________________________\nInvalid link")
-        raise ValueError
+YDL_OPTIONS = {
+    "quiet": True,
+    "no_warnings": True,
+    "noplaylist": True,
+}
 
 
+def safe_text(text, limit=MAX_TITLE_LENGTH):
+    """Make a viewer-controlled string safe to echo into chat: drop control
+    characters, drop leading ! / . (so it can't act as a command), and cap length."""
+    text = re.sub(r"[\x00-\x1f\x7f]", "", str(text or "unknown"))
+    text = text.strip().lstrip("!/.").strip()
+    return text[:limit] or "unknown"
 
-def clean_link(link: str):
-    parsed = urlparse(link)
+
+def extract_video_id(raw):
+    """Return the 11-character YouTube video id, or raise ValueError.
+    Only single-video links on known YouTube hosts are accepted (no playlists,
+    channels or other paths)."""
+    if "://" not in raw:
+        raw = "https://" + raw
+
+    parsed = urlparse(raw)
+    if parsed.scheme not in ("http", "https") or parsed.hostname not in supported_hostnames:
+        raise ValueError("unsupported link")
 
     if parsed.hostname == "youtu.be":
-        return link.split("?")[0]
-    if "youtube.com" in parsed.hostname:
-        video_id = parse_qs(parsed.query).get("v")
-        if video_id:
-            return f"https://www.youtube.com/watch?v={video_id[0]}"
-    return link
+        video_id = parsed.path.strip("/")
+    elif parsed.path == "/watch":
+        video_id = parse_qs(parsed.query).get("v", [""])[0]
+    elif parsed.path.startswith("/shorts/"):
+        video_id = parsed.path[len("/shorts/"):].strip("/")
+    else:
+        raise ValueError("unsupported path")
+
+    if not VIDEO_ID.match(video_id):
+        raise ValueError("bad video id")
+    return video_id
+
+
+def _extract(link):
+    with yt_dlp.YoutubeDL(YDL_OPTIONS) as ydl:
+        return ydl.extract_info(link, download=False)
+
+
+async def handle_song(ctx):
+    args = ctx.message.content.split()
+    if len(args) < 2:
+        raise ValueError("missing link")
+
+    video_id = extract_video_id(args[1])
+    link = f"https://www.youtube.com/watch?v={video_id}"
+
+    print("________________________________________________________________________________")
+    log_returns.log_answer(f"CHECKING LINK: {link}")
+
+    try:
+        # yt-dlp is blocking, so run it in a worker thread (and give up after a while)
+        info = await asyncio.wait_for(
+            asyncio.to_thread(_extract, link),
+            timeout=LOOKUP_TIMEOUT_SECONDS,
+        )
+        if not info:
+            raise RuntimeError("no info returned")
+    except Exception as e:
+        log_returns.log_answer(f"Lookup failed: {str(e)[:200]}")
+        await ctx.send("Couldn't load that video")
+        return False
+
+    song_info = {
+        "title": safe_text(info.get("title")),
+        "duration": info.get("duration"),
+        "link": link,
+        "user": safe_text(ctx.author.display_name, 40),
+        "login": ctx.author.name.lower(),
+    }
+    answer = filter_song(song_info)
+
+    if answer:
+        await ctx.send(answer)
+        log_returns.log_answer(answer)
+        return False
+
+    return song_info
+
 
 def filter_song(song_info):
-    words = ["nigga", "nigger", "niggas", "niggers"]
+    duration = song_info["duration"]
 
-    if song_info["duration"] and song_info["duration"] > 480 or song_info["duration"] is None:
+    # no duration usually means a live stream, which would never end
+    if duration is None or duration > MAX_SONG_SECONDS:
         print("Song too long")
-        return f"Song longer than 8 minutes | {song_info['title']}"
+        return f"Song longer than {MAX_SONG_SECONDS // 60} minutes | {song_info['title']}"
 
-    for word in words:
-        if word in song_info["title"].lower():
+    title = song_info["title"].lower()
+    for word in BANNED_WORDS:
+        if word in title:
             print("Song filtered")
             return "Song filtered"
 

@@ -85,3 +85,9 @@ def log_play_youtube(link, title):
 ##########################################################################################
 def log_answer(answer):
     print(f"Answer: {answer}")
+
+def log_load_options_on_start(loaded):
+    if loaded:
+        current_time.log_time("Options loaded")
+    else:
+        current_time.log_time("No options file found, using defaults")
