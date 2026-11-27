@@ -74,7 +74,6 @@ class Sidebar(QFrame):
         outer.setSpacing(0)
 
         scroll = QScrollArea()
-        scroll.setObjectName("SidebarScroll")
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QFrame.NoFrame)
 

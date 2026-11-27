@@ -1,5 +1,6 @@
 import sys
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
@@ -10,10 +11,10 @@ from PySide6.QtWidgets import (
 )
 
 from gui.bridge import BotRunner
-from gui.console_stream import LogEmitter, StreamToSignal
+from gui.core.console_stream import LogEmitter, StreamToSignal
 from gui.context import AppContext
 from gui.registry import FEATURES
-from gui.sidebar import Sidebar
+from gui.shell.sidebar import Sidebar
 
 
 class MainWindow(QMainWindow):
@@ -46,10 +47,14 @@ class MainWindow(QMainWindow):
         first_key = None
         for feature in FEATURES:
             for page in feature.pages:
+                widget = page.factory(self.ctx)
+                widget.setObjectName("Page")
+                widget.setAttribute(Qt.WA_StyledBackground, True)
+
                 scroll = QScrollArea()
                 scroll.setWidgetResizable(True)
                 scroll.setFrameShape(QFrame.NoFrame)
-                scroll.setWidget(page.factory(self.ctx))
+                scroll.setWidget(widget)
 
                 self._page_indices[page.key] = self.stack.addWidget(scroll)
                 if first_key is None:
@@ -66,7 +71,7 @@ class MainWindow(QMainWindow):
         self.stack.setCurrentIndex(self._page_indices[key])
 
     def closeEvent(self, event):
-        self.ctx.runner.stop()
         sys.stdout = self._orig_stdout
         sys.stderr = self._orig_stderr
+        self.ctx.runner.shutdown(timeout=5.0)
         super().closeEvent(event)
