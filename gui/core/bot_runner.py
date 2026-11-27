@@ -67,11 +67,29 @@ class BotRunner(QObject):
         except Exception as e:
             print(f"Bot stopped: {e!r}")
         finally:
+            try:
+                self._drain(loop)
+            except Exception as e:
+                print(f"Shutdown error: {e!r}")
             self._bot = None
             self._task = None
             self._loop = None
             loop.close()
             self.status.emit("offline")
+
+    @staticmethod
+    def _drain(loop: asyncio.AbstractEventLoop, timeout: float = 4.0):
+        """Let shutdown coroutines (like _stop) finish before the loop is closed,
+        then cancel whatever is left."""
+        pending = [t for t in asyncio.all_tasks(loop) if not t.done()]
+        if pending:
+            loop.run_until_complete(asyncio.wait(pending, timeout=timeout))
+        leftovers = [t for t in asyncio.all_tasks(loop) if not t.done()]
+        for task in leftovers:
+            task.cancel()
+        if leftovers:
+            loop.run_until_complete(asyncio.gather(*leftovers, return_exceptions=True))
+        loop.run_until_complete(loop.shutdown_asyncgens())
 
     def shutdown(self, timeout: float = 5.0):
         self.stop()

@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from gui.bridge import BotRunner
+from gui.core.bot_runner import BotRunner
 from gui.core.console_stream import LogEmitter
 
 

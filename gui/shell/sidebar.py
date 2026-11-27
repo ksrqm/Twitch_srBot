@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from gui.registry import Feature
+from gui.core.feature import Feature
 
 
 class CollapsibleSection(QWidget):
@@ -64,7 +64,7 @@ class CollapsibleSection(QWidget):
 class Sidebar(QFrame):
     page_selected = Signal(str)
 
-    def __init__(self, features: list[Feature], parent=None):
+    def __init__(self, features: list[Feature], footer: QWidget | None = None, parent=None):
         super().__init__(parent)
         self.setObjectName("Sidebar")
         self.setFixedWidth(220)
@@ -105,6 +105,8 @@ class Sidebar(QFrame):
         self._list_layout.addStretch()
         scroll.setWidget(container)
         outer.addWidget(scroll, stretch=1)
+        if footer is not None:
+            outer.addWidget(footer)
 
     def select_page(self, key: str):
         btn = self._buttons.get(key)

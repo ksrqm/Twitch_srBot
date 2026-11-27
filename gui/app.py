@@ -10,11 +10,12 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from gui.bridge import BotRunner
+from gui.core.bot_runner import BotRunner
 from gui.core.console_stream import LogEmitter, StreamToSignal
 from gui.context import AppContext
 from gui.registry import FEATURES
 from gui.shell.sidebar import Sidebar
+from gui.shell.status_panel import StatusPanel
 
 
 class MainWindow(QMainWindow):
@@ -40,7 +41,7 @@ class MainWindow(QMainWindow):
         root_layout.setContentsMargins(0, 0, 0, 0)
         root_layout.setSpacing(0)
 
-        self.sidebar = Sidebar(FEATURES)
+        self.sidebar = Sidebar(FEATURES, footer=StatusPanel(self.ctx))
         self.stack = QStackedWidget()
         self._page_indices: dict[str, int] = {}
 

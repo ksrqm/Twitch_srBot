@@ -82,6 +82,54 @@ def build_qss(p: dict[str, str]) -> str:
         color: {p['text_muted']};
     }}
 
+    QLabel#PageTitle {{
+        font-size: 20px;
+        font-weight: 700;
+    }}
+    QLabel#CardTitle {{
+        font-size: 15px;
+        font-weight: 600;
+    }}
+    QLabel#Muted {{
+        color: {p['text_muted']};
+    }}
+    QFrame#Card {{
+        background-color: {p['surface']};
+        border-radius: 8px;
+    }}
+    QFrame#StatusPanel {{
+        background-color: {p['surface_dark']};
+        border-top: 1px solid {p['border']};
+    }}
+
+    QLabel#StatusDot {{
+        background-color: {p['offline']};
+        border-radius: 5px;
+    }}
+    QLabel#StatusDot[state="online"] {{
+        background-color: {p['online']};
+    }}
+    QLabel#StatusDot[state="connecting"] {{
+        background-color: {p['warning']};
+    }}
+
+    QPushButton[role="start"] {{
+        background-color: {p['online']};
+    }}
+    QPushButton[role="start"]:hover {{
+        background-color: {p['online_hover']};
+    }}
+    QPushButton[role="stop"] {{
+        background-color: {p['danger']};
+    }}
+    QPushButton[role="stop"]:hover {{
+        background-color: {p['danger_hover']};
+    }}
+    QPushButton[role]:disabled {{
+        background-color: {p['hover']};
+        color: {p['text_muted']};
+    }}
+
     QPlainTextEdit {{
         background-color: {p['surface_dark']};
         color: {p['text']};
