@@ -1,13 +1,12 @@
 import asyncio
 from bot_files.SR import playlist_randomizer
-from bot_files.SR.bot_setup import bot, channel
+from bot_files.SR.bot_setup import channel
 from bot_files.SR.player import player
 from bot_files.logger import log_returns
 
 _player_task = None
 
 
-@bot.event()
 async def event_ready():
     global _player_task
     log_returns.log_event_ready(channel)

@@ -1,7 +1,9 @@
 from bot_files.SR import cooldowns, link_check, que
-from bot_files.SR.bot_setup import bot, channel, users_with_perms
+from bot_files.SR.bot_setup import channel, users_with_perms
 from bot_files.SR.player import player_setup
 from bot_files.logger import log_returns
+
+from twitchio.ext import commands
 
 SONG_USER_COOLDOWN = 15      # seconds between !song from the same viewer
 SONG_GLOBAL_COOLDOWN = 3     # seconds between !song from anyone
@@ -30,7 +32,7 @@ def has_perms(ctx):
 ############################################################################
 ################################ FOR STREAMER ##############################
 ############################################################################
-@bot.command()
+@commands.command()
 async def volume(ctx):
     if not is_streamer(ctx):
         log_returns.log_volume(True, None, ctx.author.name)
@@ -53,7 +55,7 @@ async def volume(ctx):
 ############################################################################
 ################################ FOR MODS ##################################
 ############################################################################
-@bot.command()
+@commands.command()
 async def pause(ctx):
     if has_perms(ctx):
         player_setup.player.pause()
@@ -63,7 +65,7 @@ async def pause(ctx):
         await rascal(ctx)
 
 
-@bot.command()
+@commands.command()
 async def skip(ctx):
     if has_perms(ctx):
         player_setup.player.skip_song()
@@ -74,7 +76,7 @@ async def skip(ctx):
 ############################################################################
 ############################# FOR EVERYONE #################################
 ############################################################################
-@bot.command()
+@commands.command()
 async def song(ctx):
     login = ctx.author.name.lower()
     if not cooldowns.allow(
@@ -113,7 +115,7 @@ async def song(ctx):
     )
 
 
-@bot.command()
+@commands.command()
 async def queue(ctx):
     log_returns.log_queue(ctx.author.name)
     songs = que.get_queue()
@@ -128,7 +130,7 @@ async def queue(ctx):
     await reply(ctx, f"Queue: {text}")
 
 
-@bot.command()
+@commands.command()
 async def current(ctx):
     log_returns.log_current(ctx.author.name)
     await reply(ctx, f"Currently playing: {player_setup.player.current_song}")
