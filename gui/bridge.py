@@ -1,0 +1,69 @@
+import asyncio
+import threading
+
+from PySide6.QtCore import QObject, Signal
+
+from bot_files.SR.bot_setup import create_bot
+from bot_files.events_and_commands import bot_events
+
+class BotRunner(QObject):
+    status = Signal(str)
+
+    def __init__(self):
+        super().__init__()
+        self._thread: threading.Thread | None = None
+        self._loop: asyncio.AbstractEventLoop | None = None
+        self._bot = None
+        self._task: asyncio.Task | None = None
+
+    def start(self):
+        if self._thread is not None and self._thread.is_alive():
+            return
+
+        self.status.emit("connecting")
+        self._thread = threading.Thread(target=self._run, daemon=True)
+        self._thread.start()
+
+    def stop(self):
+        if self._loop is None or self._loop.is_closed():
+            return
+
+        self.status.emit("stopping")
+        asyncio.run_coroutine_threadsafe(self._stop(), self._loop)
+
+    async def _on_ready(self):
+        self.status.emit("online")
+
+    async def _stop(self):
+        print("Stopping bot...")
+        try:
+            await bot_events.stop_player()
+            if self._bot is not None and getattr(self._bot, "_closing", None) is not None:
+                await asyncio.wait_for(self._bot.close(), timeout=3.0)
+        except Exception as e:
+            print(f"Stop error: {e!r}")
+
+        await asyncio.sleep(0.1)
+        if self._task is not None and not self._task.done():
+            self._task.cancel()
+
+    def _run(self):
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+        self._loop = loop
+
+        try:
+            self._bot = create_bot()
+            self._bot.add_event(self._on_ready, "event_ready")
+            self._task = loop.create_task(self._bot.start())
+            loop.run_until_complete(self._task)
+        except asyncio.CancelledError:
+            pass
+        except Exception as e:
+            print(f"Bot stopped: {e!r}")
+        finally:
+            self._bot = None
+            self._task = None
+            self._loop = None
+            loop.close()
+            self.status.emit("offline")

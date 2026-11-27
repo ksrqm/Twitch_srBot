@@ -1,10 +1,24 @@
 import sys
-import threading
-import time
 
+from PySide6.QtWidgets import (
+    QHBoxLayout,
+    QLabel,
+    QMainWindow,
+    QPlainTextEdit,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
+
+from gui.bridge import BotRunner
 from gui.console_stream import LogEmitter, StreamToSignal
 
-from PySide6.QtWidgets import QMainWindow, QVBoxLayout, QPlainTextEdit, QPushButton, QWidget
+_BUTTON_STATES = {
+    "offline": ("Start", True),
+    "connecting": ("Connecting...", False),
+    "online": ("Stop", True),
+    "stopping": ("Stopping...", False),
+}
 
 
 class MainWindow(QMainWindow):
@@ -13,9 +27,19 @@ class MainWindow(QMainWindow):
         self.setWindowTitle("srBot")
         self.resize(800, 600)
 
+        self._state = "offline"
+
         central = QWidget()
         self.setCentralWidget(central)
         layout = QVBoxLayout(central)
+
+        controls = QHBoxLayout()
+        self.toggle_btn = QPushButton("Start")
+        self.toggle_btn.clicked.connect(self.on_toggle_clicked)
+        self.status_label = QLabel("Status: offline")
+        controls.addWidget(self.toggle_btn)
+        controls.addWidget(self.status_label)
+        controls.addStretch()
 
         self.console = QPlainTextEdit()
         self.console.setReadOnly(True)
@@ -29,23 +53,28 @@ class MainWindow(QMainWindow):
         sys.stdout = StreamToSignal(self.log_emitter, self._orig_stdout)
         sys.stderr = StreamToSignal(self.log_emitter, self._orig_stderr)
 
-        self.testButton = QPushButton("Test")
-        self.testButton.clicked.connect(self.on_test_clicked)
+        self.runner = BotRunner()
+        self.runner.status.connect(self.on_status_changed)
 
+        layout.addLayout(controls)
         layout.addWidget(self.console)
-        layout.addWidget(self.testButton)
 
+    def on_toggle_clicked(self):
+        if self._state == "offline":
+            self.runner.start()
+        elif self._state == "online":
+            self.runner.stop()
 
-    def on_test_clicked(self):
-        def worker():
-            for i in range(5):
-                print(f"line {i}")
-                time.sleep(0.5)
+    def on_status_changed(self, state: str):
+        self._state = state
+        self.status_label.setText(f"Status: {state}")
 
-        threading.Thread(target=worker, daemon=True).start()
+        text, enabled = _BUTTON_STATES.get(state, ("Start", True))
+        self.toggle_btn.setText(text)
+        self.toggle_btn.setEnabled(enabled)
 
     def closeEvent(self, event):
+        self.runner.stop()
         sys.stdout = self._orig_stdout
         sys.stderr = self._orig_stderr
         super().closeEvent(event)
-
