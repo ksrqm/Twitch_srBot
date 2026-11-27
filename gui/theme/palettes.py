@@ -12,4 +12,7 @@ DISCORD_DARK = {
     "online": "#23A55A",
     "offline": "#80848E",
     "danger": "#DA373C",
+    "danger_hover": "#A12828",
+    "online_hover": "#1E8E4C",
+    "warning": "#F0B232",
 }
