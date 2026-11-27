@@ -1,6 +1,8 @@
-from bot_files.events_and_commands.bot_events import bot
-from bot_files.events_and_commands.bot_commands import bot as bot_events_and_commands
+import asyncio
+from bot_files.SR.bot_setup import create_bot
 
+async def main():
+    bot = create_bot()
+    await bot.start()
 
-if __name__ == "__main__":
-    bot.run()
+asyncio.run(main())

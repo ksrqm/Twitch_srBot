@@ -12,12 +12,6 @@ channel = (os.getenv("TWITCH_CHANNEL") or "").strip().lower()
 if not token or not channel:
     sys.exit("TWITCH_TOKEN and TWITCH_CHANNEL must be set in your .env file")
 
-bot = commands.Bot(
-    token=token,
-    prefix="!",
-    initial_channels=[channel],
-)
-
 # lowercase, trimmed, no empty entries; the streamer can always use mod commands
 users_with_perms = {
     name.strip().lstrip("@").lower()
@@ -25,3 +19,20 @@ users_with_perms = {
     if name.strip()
 }
 users_with_perms.add(channel)
+
+def create_bot() -> commands.Bot:
+    from bot_files.events_and_commands import bot_commands, bot_events
+
+    bot = commands.Bot(
+        token=token,
+        prefix="!",
+        initial_channels=[channel],
+    )
+
+    bot.event()(bot_events.event_ready)
+
+    for obj in vars(bot_commands).values():
+        if isinstance(obj, commands.Command):
+            bot.add_command(obj)
+
+    return bot
