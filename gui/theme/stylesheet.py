@@ -1,8 +1,12 @@
+UI_FONT = '"Inter", "Segoe UI Variable", "Segoe UI", sans-serif'
+MONO_FONT = '"JetBrains Mono", "Cascadia Code", "Consolas", monospace'
+
+
 def build_qss(p: dict[str, str]) -> str:
     return f"""
     QWidget {{
         color: {p['text']};
-        font-family: "Segoe UI", sans-serif;
+        font-family: {UI_FONT};
         font-size: 13px;
     }}
 
@@ -135,7 +139,7 @@ def build_qss(p: dict[str, str]) -> str:
         color: {p['text']};
         border: 1px solid {p['border']};
         border-radius: 6px;
-        font-family: "Consolas", monospace;
+        font-family: {MONO_FONT};
         font-size: 12px;
         padding: 6px;
     }}
