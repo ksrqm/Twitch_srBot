@@ -2,8 +2,7 @@ from bot_files.SR import link_check, que
 from bot_files.SR.bot_setup import bot, channel, users_with_perms
 from bot_files.SR.player import player_setup
 from bot_files.logger import log_returns
-from logger.log_returns import log_answer
-
+from bot_files.logger.log_returns import log_answer
 
 ############################################################################
 ################################ FOR STREAMER ##############################
@@ -53,7 +52,7 @@ async def song(ctx):
     except ValueError:
         answer = "Invalid link"
         await ctx.send(answer)
-        log_answer(answer)
+        log_returns.log_answer(answer)
         return
 
     if request:
@@ -65,7 +64,7 @@ async def song(ctx):
             f"requested by {request['user']} | "
             f"{request['link']}")
         await ctx.send(answer)
-        log_answer(answer)
+        log_returns.log_answer(answer)
 
         if not added:
             await ctx.send(f"Song limit per user exceeded")
@@ -79,18 +78,18 @@ async def queue(ctx):
     if len(songs) == 0:
         answer = "Queue is empty"
         await ctx.send(answer)
-        log_answer(answer)
+        log_returns.log_answer(answer)
         return
     elif len(songs) > 3:
         text = " | ".join(song["title"] for song in songs[:3]) + f" | and {len(songs)-3} more"
         answer = f"Queue: {text}"
         await ctx.send(answer)
-        log_answer(answer)
+        log_returns.log_answer(answer)
     else:
         text = " | ".join(song["title"] for song in songs[:3])
         answer = f"Queue: {text}"
         await ctx.send(answer)
-        log_answer(answer)
+        log_returns.log_answer(answer)
 
 
 @bot.command()
@@ -98,4 +97,4 @@ async def current(ctx):
     answer = f"Currently playing: {player_setup.player.current_song}"
     log_returns.log_current(ctx.author.name)
     await ctx.send(answer)
-    log_answer(answer)
+    log_returns.log_answer(answer)
