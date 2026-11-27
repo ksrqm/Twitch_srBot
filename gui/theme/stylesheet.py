@@ -1,10 +1,13 @@
 def build_qss(p: dict[str, str]) -> str:
     return f"""
-    QMainWindow, QWidget {{
-        background-color: {p['bg']};
+    QWidget {{
         color: {p['text']};
         font-family: "Segoe UI", sans-serif;
         font-size: 13px;
+    }}
+
+    QMainWindow, #Page {{
+        background-color: {p['bg']};
     }}
 
     #Sidebar {{
@@ -12,34 +15,41 @@ def build_qss(p: dict[str, str]) -> str:
         border-right: 1px solid {p['border']};
     }}
 
-    QTreeWidget {{
-        background-color: transparent;
+    QScrollArea, #qt_scrollarea_viewport {{
         border: none;
-        outline: none;
-        padding: 8px 6px;
+        background-color: transparent;
     }}
 
-    QTreeWidget::item {{
-        height: 30px;
-        padding-left: 8px;
-        border-radius: 4px;
+    QPushButton#SidebarHeader {{
+        background-color: transparent;
         color: {p['text_muted']};
+        text-align: left;
+        padding: 6px 8px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+    }}
+    QPushButton#SidebarHeader:hover {{
+        color: {p['text']};
     }}
 
-    QTreeWidget::item:hover {{
+    QPushButton#SidebarItem {{
+        background-color: transparent;
+        color: {p['text_muted']};
+        text-align: left;
+        padding: 7px 10px;
+        border-radius: 4px;
+        font-weight: 500;
+    }}
+    QPushButton#SidebarItem:hover {{
         background-color: {p['hover']};
         color: {p['text']};
     }}
-
-    QTreeWidget::item:selected {{
+    QPushButton#SidebarItem:checked {{
         background-color: {p['selected']};
         color: {p['text']};
         font-weight: 600;
-    }}
-
-    QScrollArea {{
-        border: none;
-        background-color: {p['bg']};
     }}
 
     QScrollBar:vertical {{
@@ -80,45 +90,5 @@ def build_qss(p: dict[str, str]) -> str:
         font-family: "Consolas", monospace;
         font-size: 12px;
         padding: 6px;
-    }}
-    
-    #Sidebar, #SidebarScroll, #SidebarContainer {{
-        background-color: {p['surface']};
-    }}
-
-    #Sidebar {{
-        border-right: 1px solid {p['border']};
-    }}
-
-    QPushButton#SidebarHeader {{
-        background-color: transparent;
-        color: {p['text_muted']};
-        text-align: left;
-        padding: 6px 8px;
-        border-radius: 4px;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 0.5px;
-    }}
-    QPushButton#SidebarHeader:hover {{
-        color: {p['text']};
-    }}
-
-    QPushButton#SidebarItem {{
-        background-color: transparent;
-        color: {p['text_muted']};
-        text-align: left;
-        padding: 7px 10px;
-        border-radius: 4px;
-        font-weight: 500;
-    }}
-    QPushButton#SidebarItem:hover {{
-        background-color: {p['hover']};
-        color: {p['text']};
-    }}
-    QPushButton#SidebarItem:checked {{
-        background-color: {p['selected']};
-        color: {p['text']};
-        font-weight: 600;
     }}
     """

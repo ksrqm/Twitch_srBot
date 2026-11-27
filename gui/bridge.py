@@ -25,11 +25,16 @@ class BotRunner(QObject):
         self._thread.start()
 
     def stop(self):
-        if self._loop is None or self._loop.is_closed():
+        loop = self._loop
+        if loop is None or loop.is_closed():
+            return
+
+        try:
+            asyncio.run_coroutine_threadsafe(self._stop(), loop)
+        except RuntimeError:  # loop closed in between
             return
 
         self.status.emit("stopping")
-        asyncio.run_coroutine_threadsafe(self._stop(), self._loop)
 
     async def _on_ready(self):
         self.status.emit("online")
@@ -67,3 +72,9 @@ class BotRunner(QObject):
             self._loop = None
             loop.close()
             self.status.emit("offline")
+
+    def shutdown(self, timeout: float = 5.0):
+        self.stop()
+        thread = self._thread
+        if thread is not None and thread.is_alive():
+            thread.join(timeout=timeout)
