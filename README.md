@@ -2,9 +2,9 @@
   <img src="resources/Icons/PNG/SRBOT%20ICON%20256x256.png" alt="SR Bot logo" width="160">
 </p>
 
-<h1 align="center">Twitch SR Bot</h1>
+<h1 align="center">Wabbitio</h1>
 
-A Twitch song request bot with a desktop GUI. Viewers request YouTube songs from chat with `!song <link>`, and the bot plays them through VLC on your PC. When the queue is empty it can fall back to a random song from your osu! library or an MP3 folder.
+A Twitch bot with a desktop GUI. Viewers request YouTube songs from chat with `!song <link>`, and the bot plays them through VLC on your PC. When the queue is empty it can fall back to a random song from your osu! library or an MP3 folder.
 
 ![screenshot](resources/img.png)
 
