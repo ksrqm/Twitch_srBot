@@ -43,12 +43,11 @@ def next_up() -> str | None:
     return None
 
 
-
-def current() -> tuple[str | None, str | None]:
+def current() -> str | None:
     song = player_setup.player.current_song
     if song is None:
-        return None, None
-    return song.title, song.artist
+        return None
+    return song.title
 
 
 def duration() -> float:
@@ -69,3 +68,7 @@ def seek_to(seconds: float) -> None:
 
 def set_elapsed(seconds: float) -> None:
     seek_to(seconds)
+
+def cover() -> str | None:
+    song = player_setup.player.current_song
+    return song.cover_path if song else None

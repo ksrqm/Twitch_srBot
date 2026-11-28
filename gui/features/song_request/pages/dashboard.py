@@ -1,4 +1,5 @@
 from PySide6.QtCore import Qt, QTimer
+from PySide6.QtGui import QColor, QPainter, QPainterPath, QPixmap
 from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
@@ -18,10 +19,57 @@ REFRESH_MS = 500        # how often the page re-reads volume / pause / next song
 NEXT_MAX_CHARS = 42
 
 
+class CoverCard(QFrame):
+    RADIUS = 12   # match border-radius of QFrame#Card in gui/theme/stylesheet.py
+
+    def __init__(self):
+        super().__init__()
+        self.setObjectName("Card")
+        self.setAttribute(Qt.WA_StyledBackground, True)
+        self._bg = None
+
+    def set_cover(self, pixmap: QPixmap | None) -> None:
+        if pixmap is None or pixmap.isNull():
+            self._bg = None
+        else:
+            if max(pixmap.width(), pixmap.height()) > 640:
+                self._bg = pixmap.scaled(
+                    640,
+                    640,
+                    Qt.AspectRatioMode.KeepAspectRatio,
+                    Qt.TransformationMode.SmoothTransformation,
+                )
+            else:
+                self._bg = pixmap
+        self.update()
+
+    def paintEvent(self, event):
+        super().paintEvent(event)           # normal QSS card background first
+        if self._bg is None:
+            return
+        p = QPainter(self)
+        p.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+        clip = QPainterPath()
+        clip.addRoundedRect(self.rect(), self.RADIUS, self.RADIUS)
+        p.setClipPath(clip)
+        scaled = self._bg.scaled(
+            self.size(),
+            Qt.AspectRatioMode.KeepAspectRatioByExpanding,
+            Qt.TransformationMode.SmoothTransformation,
+        )
+        p.drawPixmap(
+            (self.width() - scaled.width()) // 2,
+            (self.height() - scaled.height()) // 2,
+            scaled,
+        )
+        p.fillRect(self.rect(), QColor(0, 0, 0, 170))   # dim so text stays readable
+
+
 class DashboardPage(QWidget):
     def __init__(self, ctx: AppContext):
         super().__init__()
         self._online = False
+        self._cover_path: str | None = None
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(24, 24, 24, 24)
@@ -67,8 +115,8 @@ class DashboardPage(QWidget):
         return card
 
     def _build_current_card(self) -> QFrame:
-        card = QFrame()
-        card.setObjectName("Card")
+        card = CoverCard()
+        self.cover_card = card
 
         layout = QVBoxLayout(card)
         layout.setContentsMargins(20, 20, 20, 20)
@@ -87,6 +135,10 @@ class DashboardPage(QWidget):
         top_row.addStretch(1)
         top_row.addWidget(self.current_status)
 
+        self.cover_label = QLabel()
+        self.cover_label.setFixedSize(128, 120)
+        self.cover_label.setAlignment(Qt.AlignCenter)
+
         self.current_title = QLabel("Nothing playing")
         self.current_title.setObjectName("CurrentTitle")
         self.current_title.setWordWrap(True)
@@ -94,13 +146,9 @@ class DashboardPage(QWidget):
         meta_row = QHBoxLayout()
         meta_row.setSpacing(12)
 
-        self.current_artist = QLabel("—")
-        self.current_artist.setObjectName("Muted")
-
         self.current_time = QLabel("00:00 / --:--")
         self.current_time.setObjectName("Small")
 
-        meta_row.addWidget(self.current_artist, 1)
         meta_row.addWidget(self.current_time)
 
         self.progress_slider = QSlider(Qt.Orientation.Horizontal)
@@ -124,11 +172,20 @@ class DashboardPage(QWidget):
         seek_row.addWidget(self.seek_forward_btn)
         seek_row.addStretch(1)
 
+        text_col = QVBoxLayout()
+        text_col.setSpacing(8)
+        text_col.addWidget(self.current_title)
+        text_col.addLayout(meta_row)
+        text_col.addWidget(self.progress_slider)
+        text_col.addLayout(seek_row)
+
+        body = QHBoxLayout()
+        body.setSpacing(16)
+        body.addWidget(self.cover_label, alignment=Qt.AlignTop)
+        body.addLayout(text_col, 1)
+
         layout.addLayout(top_row)
-        layout.addWidget(self.current_title)
-        layout.addLayout(meta_row)
-        layout.addWidget(self.progress_slider)
-        layout.addLayout(seek_row)
+        layout.addLayout(body)
 
         return card
 
@@ -254,16 +311,35 @@ class DashboardPage(QWidget):
         minutes, secs = divmod(total, 60)
         return f"{minutes:02d}:{secs:02d}"
 
+    def _update_cover(self, path: str | None) -> None:
+        if path == self._cover_path:     # _refresh runs every 500 ms, so only reload on change
+            return
+        self._cover_path = path
+        pix = QPixmap(path) if path else QPixmap()
+        if pix.isNull():
+            self.cover_label.clear()
+            self.cover_card.set_cover(None)
+        else:
+            self.cover_label.setPixmap(
+                pix.scaled(
+                    96,
+                    96,
+                    Qt.AspectRatioMode.KeepAspectRatioByExpanding,
+                    Qt.TransformationMode.SmoothTransformation,
+                )
+            )
+            self.cover_card.set_cover(pix)
+
     def _refresh_current_card(self) -> None:
-        title, artist = controls.current() if self._online else (None, None)
+        title = controls.current() if self._online else None
         total = controls.duration() if self._online else 0.0
         elapsed = controls.elapsed() if self._online else 0.0
         seekable = controls.is_seekable() if self._online else False
 
         has_song = bool(self._online and title)
         if not has_song:
+            self._update_cover(None)
             self.current_title.setText("Nothing playing")
-            self.current_artist.setText("—")
             self.current_status.setText("Offline" if not self._online else "Idle")
             self.current_time.setText("00:00 / --:--")
             self.progress_slider.setEnabled(False)
@@ -274,7 +350,7 @@ class DashboardPage(QWidget):
             return
 
         self.current_title.setText(title)
-        self.current_artist.setText(artist or "Unknown artist")
+        self._update_cover(controls.cover())
         self.current_status.setText("Paused" if controls.is_paused() else "Playing")
 
         shown_elapsed = min(elapsed, total) if total > 0.0 else elapsed

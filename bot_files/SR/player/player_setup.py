@@ -6,7 +6,6 @@ import vlc
 class CurrentSong:
     title: str
     source: str
-    artist: str | None = None
     duration_hint: float | None = None
     requested_by: str | None = None
     cover_path: str | None = None
