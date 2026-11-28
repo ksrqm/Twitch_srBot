@@ -31,6 +31,7 @@ class DashboardPage(QWidget):
         title.setObjectName("PageTitle")
         layout.addWidget(title)
         layout.addWidget(self._build_bot_card(ctx))
+        layout.addWidget(self._build_current_card())
         layout.addWidget(self._build_playback_card())
         layout.addStretch()
 
@@ -63,6 +64,72 @@ class DashboardPage(QWidget):
         layout.addWidget(StatusBadge(ctx.runner))
         layout.addWidget(hint)
         layout.addWidget(button, alignment=Qt.AlignLeft)
+        return card
+
+    def _build_current_card(self) -> QFrame:
+        card = QFrame()
+        card.setObjectName("Card")
+
+        layout = QVBoxLayout(card)
+        layout.setContentsMargins(20, 20, 20, 20)
+        layout.setSpacing(12)
+
+        top_row = QHBoxLayout()
+        top_row.setSpacing(8)
+
+        heading = QLabel("Now Playing")
+        heading.setObjectName("CardTitle")
+
+        self.current_status = QLabel("Offline")
+        self.current_status.setObjectName("Small")
+
+        top_row.addWidget(heading)
+        top_row.addStretch(1)
+        top_row.addWidget(self.current_status)
+
+        self.current_title = QLabel("Nothing playing")
+        self.current_title.setObjectName("CurrentTitle")
+        self.current_title.setWordWrap(True)
+
+        meta_row = QHBoxLayout()
+        meta_row.setSpacing(12)
+
+        self.current_artist = QLabel("—")
+        self.current_artist.setObjectName("Muted")
+
+        self.current_time = QLabel("00:00 / --:--")
+        self.current_time.setObjectName("Small")
+
+        meta_row.addWidget(self.current_artist, 1)
+        meta_row.addWidget(self.current_time)
+
+        self.progress_slider = QSlider(Qt.Orientation.Horizontal)
+        self.progress_slider.setRange(0, 1000)
+        self.progress_slider.setValue(0)
+        self.progress_slider.setEnabled(False)
+        self.progress_slider.sliderReleased.connect(self._on_slider_released)
+
+        seek_row = QHBoxLayout()
+        seek_row.setSpacing(8)
+
+        self.seek_back_btn = QPushButton("-10s")
+        self.seek_back_btn.setEnabled(False)
+        self.seek_back_btn.clicked.connect(lambda: self._on_seek_delta(-10.0))
+
+        self.seek_forward_btn = QPushButton("+10s")
+        self.seek_forward_btn.setEnabled(False)
+        self.seek_forward_btn.clicked.connect(lambda: self._on_seek_delta(10.0))
+
+        seek_row.addWidget(self.seek_back_btn)
+        seek_row.addWidget(self.seek_forward_btn)
+        seek_row.addStretch(1)
+
+        layout.addLayout(top_row)
+        layout.addWidget(self.current_title)
+        layout.addLayout(meta_row)
+        layout.addWidget(self.progress_slider)
+        layout.addLayout(seek_row)
+
         return card
 
     def _build_playback_card(self) -> QFrame:
@@ -136,6 +203,23 @@ class DashboardPage(QWidget):
     def _on_volume_released(self):                  # end of a drag: log once
         controls.log_volume(self.volume_slider.value())
 
+    def _on_slider_released(self) -> None:
+        total = controls.duration()
+        if total <= 0.0 or not controls.is_seekable():
+            return
+        ratio = self.progress_slider.value() / 1000.0
+        controls.seek_to(ratio * total)
+        self._refresh_current_card()
+
+    def _on_seek_delta(self, delta_seconds: float) -> None:
+        total = controls.duration()
+        if total <= 0.0 or not controls.is_seekable():
+            return
+        target = controls.elapsed() + delta_seconds
+        target = max(0.0, min(target, max(0.0, total - 1.5)))
+        controls.seek_to(target)
+        self._refresh_current_card()
+
     # ---------- state ----------
     def _on_status(self, status: str):
         self._online = status == "online"
@@ -154,6 +238,7 @@ class DashboardPage(QWidget):
 
         self.pause_button.setText("Resume" if controls.is_paused() else "Pause")
         self.next_label.setText(self._next_text())
+        self._refresh_current_card()
 
     def _next_text(self) -> str:
         title = controls.next_up() if self._online else None
@@ -162,3 +247,48 @@ class DashboardPage(QWidget):
         if len(title) > NEXT_MAX_CHARS:
             title = title[: NEXT_MAX_CHARS - 3] + "..."
         return f"next: {title}"
+
+    @staticmethod
+    def _format_mm_ss(seconds: float) -> str:
+        total = max(0, int(seconds))
+        minutes, secs = divmod(total, 60)
+        return f"{minutes:02d}:{secs:02d}"
+
+    def _refresh_current_card(self) -> None:
+        title, artist = controls.current() if self._online else (None, None)
+        total = controls.duration() if self._online else 0.0
+        elapsed = controls.elapsed() if self._online else 0.0
+        seekable = controls.is_seekable() if self._online else False
+
+        has_song = bool(self._online and title)
+        if not has_song:
+            self.current_title.setText("Nothing playing")
+            self.current_artist.setText("—")
+            self.current_status.setText("Offline" if not self._online else "Idle")
+            self.current_time.setText("00:00 / --:--")
+            self.progress_slider.setEnabled(False)
+            self.seek_back_btn.setEnabled(False)
+            self.seek_forward_btn.setEnabled(False)
+            if not self.progress_slider.isSliderDown():
+                self.progress_slider.setValue(0)
+            return
+
+        self.current_title.setText(title)
+        self.current_artist.setText(artist or "Unknown artist")
+        self.current_status.setText("Paused" if controls.is_paused() else "Playing")
+
+        shown_elapsed = min(elapsed, total) if total > 0.0 else elapsed
+        total_str = self._format_mm_ss(total) if total > 0.0 else "--:--"
+        self.current_time.setText(f"{self._format_mm_ss(shown_elapsed)} / {total_str}")
+
+        can_seek = seekable and total > 0.0
+        self.progress_slider.setEnabled(can_seek)
+        self.seek_back_btn.setEnabled(can_seek)
+        self.seek_forward_btn.setEnabled(can_seek)
+
+        if not self.progress_slider.isSliderDown():
+            if total > 0.0:
+                ratio = max(0.0, min(1.0, shown_elapsed / total))
+                self.progress_slider.setValue(int(ratio * 1000))
+            else:
+                self.progress_slider.setValue(0)
