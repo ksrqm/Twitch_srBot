@@ -133,4 +133,8 @@ async def queue(ctx):
 @commands.command()
 async def current(ctx):
     log_returns.log_current(ctx.author.name)
-    await reply(ctx, f"Currently playing: {player_setup.player.current_song}")
+    song = player_setup.player.current_song
+    if song is None:
+        await reply(ctx, "Nothing is playing right now.")
+    else:
+        await reply(ctx, f"Currently playing: {song.title}")
