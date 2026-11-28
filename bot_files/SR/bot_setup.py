@@ -1,5 +1,4 @@
 import os
-import sys
 
 from dotenv import load_dotenv
 from twitchio.ext import commands
@@ -22,6 +21,9 @@ def create_bot() -> commands.Bot:
         raise ValueError("TWITCH_TOKEN and TWITCH_CHANNEL must be set in your .env file")
 
     from bot_files.events_and_commands import bot_commands, bot_events
+    from bot_files.SR.widget.http_server import ensure_overlay_server_started
+
+    ensure_overlay_server_started()
 
     bot = commands.Bot(
         token=token,
