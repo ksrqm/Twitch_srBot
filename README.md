@@ -1,4 +1,8 @@
-# Twitch SR Bot
+<p align="center">
+  <img src="resources/Icons/PNG/SRBOT%20ICON%20256x256.png" alt="SR Bot logo" width="160">
+</p>
+
+<h1 align="center">Twitch SR Bot</h1>
 
 A Twitch song request bot with a desktop GUI. Viewers request YouTube songs from chat with `!song <link>`, and the bot plays them through VLC on your PC. When the queue is empty it can fall back to a random song from your osu! library or an MP3 folder.
 
@@ -108,6 +112,14 @@ Make sure VLC is installed and that its bitness matches your Python (64-bit with
 
 **"TWITCH_TOKEN and TWITCH_CHANNEL must be set"**
 Your `.env` is missing, empty or in the wrong folder. It must sit next to `main.py`.
+
+## Credits
+
+Huge thanks to **xizumichi** for making the logo!
+
+- Twitch: https://www.twitch.tv/xizumichi
+- Instagram: https://www.instagram.com/xizumichi
+- VGen: https://vgen.co/xizumichi
 
 ## Contact
 
