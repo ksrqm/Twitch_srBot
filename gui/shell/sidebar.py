@@ -41,8 +41,6 @@ class CollapsibleSection(QWidget):
 
     def add_button(self, btn: QPushButton):
         self._content_layout.addWidget(btn)
-        # Ustawiamy dokładną wysokość startową, żeby pierwsze zwinięcie
-        # animowało się od razu, bez przeskoku z domyślnego 16777215 px
         target = self._content.sizeHint().height() if self._expanded else 0
         self._content.setMaximumHeight(target)
 
@@ -64,7 +62,13 @@ class CollapsibleSection(QWidget):
 class Sidebar(QFrame):
     page_selected = Signal(str)
 
-    def __init__(self, features: list[Feature], footer: QWidget | None = None, parent=None):
+    def __init__(
+            self,
+            features: list[Feature],
+            header: QWidget | None = None,
+            footer: QWidget | None = None,
+            parent=None,
+    ):
         super().__init__(parent)
         self.setObjectName("Sidebar")
         self.setFixedWidth(220)
@@ -104,7 +108,12 @@ class Sidebar(QFrame):
 
         self._list_layout.addStretch()
         scroll.setWidget(container)
+
+        if header is not None:
+            outer.addWidget(header)
+
         outer.addWidget(scroll, stretch=1)
+
         if footer is not None:
             outer.addWidget(footer)
 
