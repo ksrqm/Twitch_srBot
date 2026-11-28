@@ -1,0 +1,43 @@
+from bot_files.SR import playlist_randomizer, que
+from bot_files.SR.player import player_setup
+from bot_files.logger import log_returns
+
+NICK = "dashboard"   # shown in the console, like a chatter's name
+
+
+def skip():
+    player_setup.player.skip_song()
+    log_returns.log_skip(False, NICK)
+
+
+def toggle_pause():
+    player = player_setup.player
+    will_be_paused = not player.is_paused()
+    player.pause()
+    log_returns.log_pause(False, will_be_paused, NICK)
+
+
+def is_paused() -> bool:
+    return player_setup.player.is_paused()
+
+
+def volume() -> int:
+    return player_setup.player.volume
+
+
+def set_volume(value: int):
+    player_setup.player.set_volume(max(0, min(100, int(value))))
+
+
+def log_volume(value: int):
+    log_returns.log_volume(False, value, NICK)
+
+
+def next_up() -> str | None:
+    """Title of the next song, a hint if it will be random, or None if nothing is queued."""
+    queued = que.get_queue()
+    if queued:
+        return queued[0]["title"]
+    if playlist_randomizer.AUTO_PLAYLIST == "TRUE":
+        return "random song from playlist"
+    return None

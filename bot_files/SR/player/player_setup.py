@@ -4,11 +4,13 @@ import vlc
 class Player:
     def __init__(self):
         self.vlc_player = vlc.MediaPlayer()
-        self.vlc_player.audio_set_volume(20)
+        self.volume = 20
+        self.vlc_player.audio_set_volume(self.volume)
         self.skip = False
         self.current_song = None
 
     def set_volume(self, volume):
+        self.volume = volume
         self.vlc_player.audio_set_volume(volume)
 
     def skip_song(self):
@@ -27,6 +29,9 @@ class Player:
 
     def is_playing(self):
         return self.vlc_player.is_playing()
+
+    def is_paused(self):
+        return self.vlc_player.get_state() == vlc.State.Paused
 
 
 player = Player()

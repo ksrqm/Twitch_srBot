@@ -134,6 +134,41 @@ def build_qss(p: dict[str, str]) -> str:
         color: {p['text_muted']};
     }}
 
+    QLabel#Small {{
+        color: {p['text_muted']};
+        font-size: 11px;
+    }}
+
+    QPushButton[role="secondary"] {{
+        background-color: {p['selected']};
+    }}
+    QPushButton[role="secondary"]:hover {{
+        background-color: {p['secondary_hover']};
+    }}
+
+    QSlider::groove:horizontal {{
+        height: 6px;
+        background: {p['border']};
+        border-radius: 3px;
+    }}
+    QSlider::sub-page:horizontal {{
+        background: {p['accent']};
+        border-radius: 3px;
+    }}
+    QSlider::handle:horizontal {{
+        background: {p['text']};
+        width: 14px;
+        height: 14px;
+        margin: -4px 0;
+        border-radius: 7px;
+    }}
+    QSlider::sub-page:horizontal:disabled {{
+        background: {p['offline']};
+    }}
+    QSlider::handle:horizontal:disabled {{
+        background: {p['text_muted']};
+    }}
+
     QPlainTextEdit {{
         background-color: {p['surface_dark']};
         color: {p['text']};
