@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>TwitchSR Now Playing</title>
+  <style>
+    :root {
+      --bg: rgba(15, 17, 23, 0.88);
+      --border: rgba(255, 255, 255, 0.10);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #ff66aa;       /* osu! pink accent — łatwo zmienić pod swój motyw */
+      --accent-2: #60a5fa;
+      --track-bg: rgba(255, 255, 255, 0.12);
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: transparent;
+      font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+      color: var(--text);
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    .card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 440px;
+      padding: 12px 14px 15px 14px;
+      border-radius: var(--radius);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 260ms ease, transform 260ms ease;
+    }
+
+    .card.hidden {
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+    }
+
+    .cover-wrap {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .cover-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cover-wrap.no-cover img {
+      display: none;
+    }
+
+    .info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .top-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .title-track {
+      display: inline-block;
+      will-change: transform;
+      transform: translateX(0);
+    }
+
+    .title.is-overflowing .title-track {
+      animation: title-marquee var(--marquee-duration, 8s) ease-in-out infinite alternate;
+    }
+
+    @keyframes title-marquee {
+      0%, 18% {
+        transform: translateX(0);
+      }
+      82%, 100% {
+        transform: translateX(var(--marquee-offset, 0px));
+      }
+    }
+
+    .badge {
+      font-family: "JetBrains Mono", "Consolas", monospace;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(255, 102, 170, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(255, 102, 170, 0.35);
+      flex-shrink: 0;
+    }
+
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .requester {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .time {
+      font-family: "JetBrains Mono", "Consolas", monospace;
+      font-size: 11px;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .progress-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 4px;
+      background: var(--track-bg);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 120ms linear;
+    }
+  </style>
+</head>
+<body>
+  <div id="card" class="card hidden">
+    <div id="coverWrap" class="cover-wrap no-cover">
+      <img id="coverImg" src="" alt="Cover" />
+    </div>
+
+    <div class="info">
+      <div class="top-line">
+        <div id="title" class="title">
+          <span id="titleTrack" class="title-track">—</span>
+        </div>
+        <div id="badge" class="badge">youtube</div>
+      </div>
+
+      <div class="meta">
+        <div id="requester" class="requester"></div>
+        <div id="time" class="time">00:00 / 00:00</div>
+      </div>
+    </div>
+
+    <div class="progress-bar">
+      <div id="progressFill" class="progress-fill"></div>
+    </div>
+  </div>
+
+  <script>
+    const POLL_MS = 350;
+
+    const cardEl = document.getElementById("card");
+    const coverWrapEl = document.getElementById("coverWrap");
+    const coverImgEl = document.getElementById("coverImg");
+    const titleEl = document.getElementById("title");
+    const titleTrackEl = document.getElementById("titleTrack");
+    const badgeEl = document.getElementById("badge");
+    const requesterEl = document.getElementById("requester");
+    const timeEl = document.getElementById("time");
+    const progressFillEl = document.getElementById("progressFill");
+
+    let state = {
+      active: false,
+      title: null,
+      source: null,
+      requested_by: null,
+      elapsed: 0,
+      duration: 0,
+      is_playing: false,
+      is_paused: false,
+      has_cover: false,
+      syncedAt: performance.now(),
+      coverKey: ""
+    };
+
+    function fmtTime(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    function currentElapsed() {
+      if (!state.active) return 0;
+      let e = state.elapsed;
+      if (state.is_playing && !state.is_paused) {
+        e += (performance.now() - state.syncedAt) / 1000;
+      }
+      if (state.duration > 0) {
+        e = Math.min(Math.max(0, e), state.duration);
+      }
+      return Math.max(0, e);
+    }
+
+    function renderProgress() {
+      const e = currentElapsed();
+      const d = state.duration || 0;
+      timeEl.textContent = d > 0 ? `${fmtTime(e)} / ${fmtTime(d)}` : `${fmtTime(e)} / --:--`;
+      const pct = d > 0 ? Math.min(100, Math.max(0, (e / d) * 100)) : 0;
+      progressFillEl.style.width = `${pct.toFixed(2)}%`;
+    }
+
+    function updateTitleMarquee() {
+      titleEl.classList.remove("is-overflowing");
+      titleTrackEl.style.removeProperty("--marquee-offset");
+      titleTrackEl.style.removeProperty("--marquee-duration");
+
+      requestAnimationFrame(() => {
+        const overflow = titleTrackEl.scrollWidth - titleEl.clientWidth;
+        if (overflow > 2) {
+          const offset = -(overflow + 10);
+          const speedPxPerSec = 36;
+          const travelSec = Math.max(2.5, Math.abs(offset) / speedPxPerSec);
+          const totalSec = travelSec / 0.64;
+
+          titleTrackEl.style.setProperty("--marquee-offset", `${offset}px`);
+          titleTrackEl.style.setProperty("--marquee-duration", `${totalSec.toFixed(2)}s`);
+          titleEl.classList.add("is-overflowing");
+        }
+      });
+    }
+
+    async function poll() {
+      try {
+        const res = await fetch("/api/now-playing", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+
+        state = {
+          ...state,
+          ...data,
+          syncedAt: performance.now()
+        };
+
+        if (!state.active || !state.title) {
+          cardEl.classList.add("hidden");
+          state.coverKey = "";
+          titleTrackEl.textContent = "—";
+          titleEl.classList.remove("is-overflowing");
+          return;
+        }
+
+        cardEl.classList.remove("hidden");
+
+        if (titleTrackEl.textContent !== state.title) {
+          titleTrackEl.textContent = state.title;
+          updateTitleMarquee();
+        }
+
+        badgeEl.textContent = state.is_paused ? "paused" : (state.source || "song");
+        badgeEl.style.display = (state.is_paused || state.source) ? "inline-block" : "none";
+
+        requesterEl.textContent = state.requested_by ? `req: ${state.requested_by}` : "";
+
+        const nextCoverKey = state.has_cover ? `${state.title}|${state.source}|1` : "";
+        if (nextCoverKey !== state.coverKey) {
+          state.coverKey = nextCoverKey;
+          if (state.has_cover) {
+            coverWrapEl.classList.remove("no-cover");
+            coverImgEl.src = `/api/cover?t=${Date.now()}`;
+          } else {
+            coverWrapEl.classList.add("no-cover");
+            coverImgEl.removeAttribute("src");
+          }
+        }
+
+        renderProgress();
+      } catch (_) {
+        // tymczasowy brak połączenia podczas startu/restartu serwera
+      }
+    }
+
+    setInterval(poll, POLL_MS);
+    setInterval(() => {
+      if (state.active) renderProgress();
+    }, 100);
+    poll();
+  </script>
+</body>
+</html>
