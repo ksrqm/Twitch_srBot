@@ -17,13 +17,14 @@ from gui.context import AppContext
 from gui.registry import FEATURES
 from gui.shell.sidebar import Sidebar
 from gui.shell.logo_panel import LogoPanel
+from bot_files.paths import app_dir, resource_path
 
 
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle(" ")
-        self.setWindowIcon(QIcon("resources/Icons/PNG/SRBOT ICON 128x128.png"))
+        self.setWindowIcon(QIcon(str(resource_path("resources", "Icons", "PNG", "SRBOT ICON 128x128.png"))))
         self.resize(1000, 650)
 
         log_emitter = LogEmitter()

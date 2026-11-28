@@ -3,6 +3,8 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout
 
+from bot_files.paths import app_dir, resource_path
+
 
 class LogoPanel(QFrame):
     """App logo shown at the top of the sidebar."""
@@ -20,7 +22,7 @@ class LogoPanel(QFrame):
         icon_label.setAlignment(Qt.AlignCenter)
 
         project_root = Path(__file__).resolve().parents[2]
-        icon_path = project_root / "resources" / "Icons" / "PNG" / "SRBOT ICON 256x256.png"
+        icon_path = resource_path("resources", "Icons", "PNG", "SRBOT ICON 128x128.png")
         pixmap = QPixmap(str(icon_path))
 
         if pixmap.isNull():

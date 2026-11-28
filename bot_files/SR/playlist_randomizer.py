@@ -4,7 +4,9 @@ import random
 from pathlib import Path
 from dotenv import load_dotenv
 
-load_dotenv()
+from bot_files.paths import app_dir, resource_path
+
+load_dotenv(app_dir() / ".env")
 
 osu_state=os.getenv('OSU_STATE')
 AUTO_PLAYLIST=os.getenv("AUTO_PLAYLIST")

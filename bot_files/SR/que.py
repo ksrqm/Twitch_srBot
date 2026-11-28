@@ -5,7 +5,9 @@ from dotenv import load_dotenv
 from bot_files.SR import playlist_randomizer
 from bot_files.logger import current_time
 
-load_dotenv()
+from bot_files.paths import app_dir, resource_path
+
+load_dotenv(app_dir() / ".env")
 song_queue = []
 songs_per_user = 1
 MAX_QUEUE_SIZE = 20

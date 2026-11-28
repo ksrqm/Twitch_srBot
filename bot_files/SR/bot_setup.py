@@ -3,7 +3,9 @@ import os
 from dotenv import load_dotenv
 from twitchio.ext import commands
 
-load_dotenv()
+from bot_files.paths import app_dir, resource_path
+
+load_dotenv(app_dir() / ".env")
 
 token = (os.getenv("TWITCH_TOKEN") or "").strip()
 channel = (os.getenv("TWITCH_CHANNEL") or "").strip().lower()
