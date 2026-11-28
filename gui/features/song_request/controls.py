@@ -41,3 +41,31 @@ def next_up() -> str | None:
     if playlist_randomizer.AUTO_PLAYLIST == "TRUE":
         return "random song from playlist"
     return None
+
+
+
+def current() -> tuple[str | None, str | None]:
+    song = player_setup.player.current_song
+    if song is None:
+        return None, None
+    return song.title, song.artist
+
+
+def duration() -> float:
+    return player_setup.player.get_duration()
+
+
+def elapsed() -> float:
+    return player_setup.player.get_time()
+
+
+def is_seekable() -> bool:
+    return player_setup.player.is_seekable()
+
+
+def seek_to(seconds: float) -> None:
+    player_setup.player.seek_to(seconds)
+
+
+def set_elapsed(seconds: float) -> None:
+    seek_to(seconds)
