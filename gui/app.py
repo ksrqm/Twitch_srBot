@@ -1,6 +1,7 @@
 import sys
 
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
@@ -15,13 +16,14 @@ from gui.core.console_stream import LogEmitter, StreamToSignal
 from gui.context import AppContext
 from gui.registry import FEATURES
 from gui.shell.sidebar import Sidebar
-from gui.shell.status_panel import StatusPanel
+from gui.shell.logo_panel import LogoPanel
 
 
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("srBot")
+        self.setWindowTitle(" ")
+        self.setWindowIcon(QIcon("resources/Icons/PNG/SRBOT ICON 128x128.png"))
         self.resize(1000, 650)
 
         log_emitter = LogEmitter()
@@ -41,7 +43,7 @@ class MainWindow(QMainWindow):
         root_layout.setContentsMargins(0, 0, 0, 0)
         root_layout.setSpacing(0)
 
-        self.sidebar = Sidebar(FEATURES, footer=StatusPanel(self.ctx))
+        self.sidebar = Sidebar(FEATURES, header=LogoPanel())
         self.stack = QStackedWidget()
         self._page_indices: dict[str, int] = {}
 

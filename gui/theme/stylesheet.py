@@ -101,9 +101,20 @@ def build_qss(p: dict[str, str]) -> str:
         background-color: {p['surface']};
         border-radius: 8px;
     }}
-    QFrame#StatusPanel {{
+    QFrame#LogoPanel {{
         background-color: {p['surface_dark']};
-        border-top: 1px solid {p['border']};
+        border-bottom: 1px solid {p['border']};
+    }}
+
+    QLabel#CurrentTitle {{
+        font-size: 16px;
+        font-weight: 700;
+    }}
+
+    QLabel#TimeReadout {{
+        font-family: {MONO_FONT};
+        font-size: 12px;
+        color: {p['text_muted']};
     }}
 
     QLabel#StatusDot {{
