@@ -15,4 +15,5 @@ DISCORD_DARK = {
     "danger_hover": "#A12828",
     "online_hover": "#1E8E4C",
     "warning": "#F0B232",
+    "secondary_hover": "#4E5058",
 }
