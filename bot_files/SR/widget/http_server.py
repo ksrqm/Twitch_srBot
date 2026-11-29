@@ -7,10 +7,11 @@ from urllib.parse import urlparse
 
 from bot_files.SR.player import player_setup
 from bot_files.SR.widget.state_snapshot import get_now_playing_snapshot
+from bot_files.paths import resource_path
 
 
 def _project_root() -> Path:
-    return Path(__file__).resolve().parents[3]
+    return resource_path("bot_files", "SR", "widget", "index.html")
 
 
 class NowPlayingOverlayServer:
