@@ -6,7 +6,7 @@ brave_bot_profile/
 log.txt
 *.spec
 stuff_WTF
-bot_files/SR/options/sr_options.json
 *.exe
 build/
 dist/
+global_options.json

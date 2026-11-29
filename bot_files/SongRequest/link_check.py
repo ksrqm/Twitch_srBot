@@ -5,6 +5,7 @@ import yt_dlp
 
 from urllib.parse import urlparse, parse_qs
 
+from bot_files.SongRequest.options.options_handling import sr_options
 from bot_files.logger import log_returns
 
 
@@ -16,11 +17,8 @@ supported_hostnames = {
     "m.youtube.com",
 }
 
-MAX_SONG_SECONDS = 480
 MAX_TITLE_LENGTH = 100
 LOOKUP_TIMEOUT_SECONDS = 30
-
-BANNED_WORDS = ["nigga", "nigger", "niggas", "niggers"]
 
 VIDEO_ID = re.compile(r"^[A-Za-z0-9_-]{11}$")
 
@@ -112,15 +110,16 @@ async def handle_song(ctx):
 
 def filter_song(song_info):
     duration = song_info["duration"]
+    max_seconds = sr_options.get_int("MAX_SONG_LENGTH", 1)
 
     # no duration usually means a live stream, which would never end
-    if duration is None or duration > MAX_SONG_SECONDS:
+    if duration is None or duration > max_seconds:
         print("Song too long")
-        return f"Song longer than {MAX_SONG_SECONDS // 60} minutes | {song_info['title']}"
+        return f"Song longer than {max_seconds // 60} minutes | {song_info['title']}"
 
     title = song_info["title"].lower()
-    for word in BANNED_WORDS:
-        if word in title:
+    for word in sr_options.get_list("BANNED_WORDS"):
+        if word.lower() in title:
             print("Song filtered")
             return "Song filtered"
 

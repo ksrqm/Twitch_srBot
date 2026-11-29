@@ -91,7 +91,7 @@ python main.py
 gui_main.py            GUI entry point
 main.py                headless entry point
 bot_files/
-  SR/                  queue, link checks, cooldowns, playlist, setup
+  SongRequest/                  queue, link checks, cooldowns, playlist, setup
     player/            VLC player, YouTube and local playback
     options/           options handling and example config
   events_and_commands/ Twitch events and chat commands

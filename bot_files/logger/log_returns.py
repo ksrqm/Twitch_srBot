@@ -63,7 +63,7 @@ def log_current(nick):
         f"{nick}: Asked for current"
     )
 ##########################################################################################
-#FILE: bot_files/SR/player/player_local.py
+#FILE: bot_files/SongRequest/player/player_local.py
 def log_play_local(path_to_local_song):
     print("________________________________________________________________________________")
     current_time.log_time(
@@ -71,7 +71,7 @@ def log_play_local(path_to_local_song):
 
     )
 ##########################################################################################
-#FILE: bot_files/SR/player/player_youtube.py
+#FILE: bot_files/SongRequest/player/player_youtube.py
 def log_play_youtube(link, title):
     print("________________________________________________________________________________")
     current_time.log_time(

@@ -1,7 +1,7 @@
 import asyncio
 
-from bot_files.SR.player import player_local, player_youtube, player_setup
-from bot_files.SR import que
+from bot_files.SongRequest.player import player_local, player_youtube, player_setup
+from bot_files.SongRequest import que
 from bot_files.logger import log_returns
 
 
