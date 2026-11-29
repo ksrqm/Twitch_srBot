@@ -1,6 +1,8 @@
 from dataclasses import dataclass
 import vlc
 
+from bot_files.SongRequest.options.options_handling import sr_options
+
 
 @dataclass
 class CurrentSong:
@@ -14,15 +16,20 @@ class CurrentSong:
 class Player:
     def __init__(self):
         self.vlc_player = vlc.MediaPlayer()
-        self.volume = 20
+        self.volume = sr_options.get_int("VOLUME", 0, 100)
         self.vlc_player.audio_set_volume(self.volume)
         self.skip = False
         self.current_song: CurrentSong | None = None
         self.duration: float | None = None
 
-    def set_volume(self, volume):
-        self.volume = volume
-        self.vlc_player.audio_set_volume(volume)
+    def set_volume(self, volume, persist=True):
+        self.volume = max(0, min(100, int(volume)))
+        self.vlc_player.audio_set_volume(self.volume)
+        if persist:
+            sr_options.set("VOLUME", self.volume)
+
+    def save_volume(self):
+        sr_options.set("VOLUME", self.volume)
 
     def skip_song(self):
         self.skip = True

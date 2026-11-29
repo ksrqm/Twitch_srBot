@@ -1,5 +1,5 @@
-from bot_files.SR import playlist_randomizer, que
-from bot_files.SR.player import player_setup
+from bot_files.SongRequest import playlist_randomizer, que
+from bot_files.SongRequest.player import player_setup
 from bot_files.logger import log_returns
 
 NICK = "dashboard"   # shown in the console, like a chatter's name
@@ -26,10 +26,11 @@ def volume() -> int:
 
 
 def set_volume(value: int):
-    player_setup.player.set_volume(max(0, min(100, int(value))))
+    player_setup.player.set_volume(value, persist=False)   # called while dragging; saved in log_volume
 
 
 def log_volume(value: int):
+    player_setup.player.save_volume()
     log_returns.log_volume(False, value, NICK)
 
 
@@ -38,7 +39,7 @@ def next_up() -> str | None:
     queued = que.get_queue()
     if queued:
         return queued[0]["title"]
-    if playlist_randomizer.AUTO_PLAYLIST == "TRUE":
+    if playlist_randomizer.auto_playlist_enabled():
         return "random song from playlist"
     return None
 
@@ -48,6 +49,12 @@ def current() -> str | None:
     if song is None:
         return None
     return song.title
+
+
+def requested_by() -> str | None:
+    """Who requested the current song (only set for YouTube requests)."""
+    song = player_setup.player.current_song
+    return song.requested_by if song else None
 
 
 def duration() -> float:

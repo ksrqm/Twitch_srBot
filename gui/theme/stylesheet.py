@@ -45,15 +45,36 @@ def build_qss(p: dict[str, str]) -> str:
         padding: 7px 10px;
         border-radius: 4px;
         font-weight: 500;
+        qproperty-hoverColor: {p['hover']};   /* background is faded in by HoverButton */
     }}
     QPushButton#SidebarItem:hover {{
-        background-color: {p['hover']};
         color: {p['text']};
     }}
     QPushButton#SidebarItem:checked {{
         background-color: {p['selected']};
         color: {p['text']};
         font-weight: 600;
+    }}
+
+    #SidebarPinned {{
+        border-top: 1px solid {p['border']};
+    }}
+
+    QComboBox {{
+        background-color: {p['surface_dark']};
+        border: 1px solid {p['border']};
+        border-radius: 4px;
+        padding: 6px 8px;
+        min-width: 180px;
+    }}
+    QComboBox:focus {{
+        border: 1px solid {p['accent']};
+    }}
+    QComboBox QAbstractItemView {{
+        background-color: {p['surface_dark']};
+        border: 1px solid {p['border']};
+        selection-background-color: {p['accent']};
+        outline: 0;
     }}
 
     QScrollBar:vertical {{
@@ -155,6 +176,29 @@ def build_qss(p: dict[str, str]) -> str:
     }}
     QPushButton[role="secondary"]:hover {{
         background-color: {p['secondary_hover']};
+    }}
+
+    QLineEdit, QSpinBox {{
+        background-color: {p['surface_dark']};
+        color: {p['text']};
+        border: 1px solid {p['border']};
+        border-radius: 4px;
+        padding: 6px 8px;
+        selection-background-color: {p['accent']};
+    }}
+    QLineEdit:focus, QSpinBox:focus {{
+        border: 1px solid {p['accent']};
+    }}
+    QCheckBox::indicator {{
+        width: 18px;
+        height: 18px;
+        border-radius: 4px;
+        border: 1px solid {p['border']};
+        background-color: {p['surface_dark']};
+    }}
+    QCheckBox::indicator:checked {{
+        background-color: {p['accent']};
+        border: 1px solid {p['accent']};
     }}
 
     QSlider::groove:horizontal {{
