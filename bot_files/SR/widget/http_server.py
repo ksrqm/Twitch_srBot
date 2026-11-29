@@ -25,7 +25,7 @@ class NowPlayingOverlayServer:
         if self._httpd is not None:
             return
 
-        widget_html_path = _project_root() / "bot_files" / "SR" / "widget" / "index.html"
+        widget_html_path = resource_path("bot_files", "SR", "widget", "index.html")
 
         class Handler(BaseHTTPRequestHandler):
             def log_message(self, format: str, *args) -> None:
