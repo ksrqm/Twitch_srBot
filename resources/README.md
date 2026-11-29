@@ -17,11 +17,8 @@ https://www.videolan.org/
 
 2. Download the latest release
 
-3. Configure the bot
+3. Run the .exe file
 
-Rename `.env.example` to `.env` and fill in the required values (instructions in the file and below)
-
-4. Run the .exe file
 
 ## Configuration
 
@@ -52,4 +49,4 @@ in case of problems or questions you can reach me on discord
 
 ksrqm aka Vanitas
 
-![img.png](img.png)
+![img.png](dc_vanitas.png)
