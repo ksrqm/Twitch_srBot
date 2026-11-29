@@ -1,7 +1,7 @@
 from bot_files.SongRequest.options import global_options
 from bot_files.logger import log_returns
 
-# features add their own startup work here (see SR/events_commands/srbot_events.py)
+# features add their own startup work here (see SongRequest/events_commands/srbot_events.py)
 _ready_hooks = []
 
 
