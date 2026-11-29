@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 
 # next to this file, no matter which folder the bot is started from
-OPTIONS_PATH = Path(__file__).with_name("sr_options.json")
+OPTIONS_PATH = app_dir() / "sr_options.json"
 
 sr_options = {}
 
