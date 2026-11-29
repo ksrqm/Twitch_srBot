@@ -22,4 +22,4 @@ def has_perms(ctx):
     return ctx.author.name.lower() in global_options.users_with_perms()
 
 # Commands that work for every feature go below this line.
-# Song request commands live in bot_files/SR/events_commands/srbot_commands.py
+# Song request commands live in bot_files/SongRequest/events_commands/srbot_commands.py
