@@ -17,7 +17,7 @@ from gui.context import AppContext
 from gui.registry import FEATURES
 from gui.shell.sidebar import Sidebar
 from gui.shell.logo_panel import LogoPanel
-from bot_files.paths import app_dir, resource_path
+from bot_files.paths import resource_path
 
 
 class MainWindow(QMainWindow):

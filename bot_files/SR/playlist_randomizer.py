@@ -4,7 +4,7 @@ import random
 from pathlib import Path
 from dotenv import load_dotenv
 
-from bot_files.paths import app_dir, resource_path
+from bot_files.paths import app_dir
 
 load_dotenv(app_dir() / ".env")
 

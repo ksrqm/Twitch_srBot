@@ -3,7 +3,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout
 
-from bot_files.paths import app_dir, resource_path
+from bot_files.paths import resource_path
 
 
 class LogoPanel(QFrame):

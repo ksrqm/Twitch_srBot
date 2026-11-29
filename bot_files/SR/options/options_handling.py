@@ -2,7 +2,7 @@ from bot_files.logger import log_returns
 
 import json
 import os
-from pathlib import Path
+from bot_files.paths import app_dir
 
 # next to this file, no matter which folder the bot is started from
 OPTIONS_PATH = app_dir() / "sr_options.json"

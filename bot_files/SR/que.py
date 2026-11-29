@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 from bot_files.SR import playlist_randomizer
 from bot_files.logger import current_time
 
-from bot_files.paths import app_dir, resource_path
+from bot_files.paths import app_dir
 
 load_dotenv(app_dir() / ".env")
 song_queue = []

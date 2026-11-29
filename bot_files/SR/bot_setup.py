@@ -3,7 +3,7 @@ import os
 from dotenv import load_dotenv
 from twitchio.ext import commands
 
-from bot_files.paths import app_dir, resource_path
+from bot_files.paths import app_dir
 
 load_dotenv(app_dir() / ".env")
 
