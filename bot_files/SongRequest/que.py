@@ -62,3 +62,19 @@ def get_next_song():
 def get_queue() -> list[dict]:
     with _queue_lock:
         return copy.deepcopy(song_queue)
+
+
+def remove_by_id(song_id) -> bool:
+    """False if the song is already gone (the player took it first)."""
+    with _queue_lock:
+        for index, queued in enumerate(song_queue):
+            if queued.get("id") == song_id:
+                removed = song_queue.pop(index)
+                break
+        else:
+            return False
+
+    current_time.log_time(
+        f"Removed from queue: {removed['title']} | requested by {removed['user']}"
+    )
+    return True
