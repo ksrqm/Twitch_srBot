@@ -5,6 +5,8 @@ from PySide6.QtCore import QObject, Signal
 
 from bot_files.SongRequest.bot_setup import create_bot
 from bot_files.SongRequest.events_commands import srbot_events
+from bot_files.logger import log_returns
+
 
 class BotRunner(QObject):
     status = Signal(str)
@@ -23,6 +25,7 @@ class BotRunner(QObject):
         self.status.emit("connecting")
         self._thread = threading.Thread(target=self._run, daemon=True)
         self._thread.start()
+        log_returns.log_bot_starting()
 
     def stop(self):
         loop = self._loop
@@ -40,13 +43,13 @@ class BotRunner(QObject):
         self.status.emit("online")
 
     async def _stop(self):
-        print("Stopping bot...")
+        log_returns.log_bot_stopping()
         try:
             await srbot_events.stop_player()
             if self._bot is not None and getattr(self._bot, "_closing", None) is not None:
                 await asyncio.wait_for(self._bot.close(), timeout=3.0)
         except Exception as e:
-            print(f"Stop error: {e!r}")
+            log_returns.log_bot_error("Stop error", e)
 
         await asyncio.sleep(0.1)
         if self._task is not None and not self._task.done():
@@ -65,16 +68,17 @@ class BotRunner(QObject):
         except asyncio.CancelledError:
             pass
         except Exception as e:
-            print(f"Bot stopped: {e!r}")
+            log_returns.log_bot_stopped(e)
         finally:
             try:
                 self._drain(loop)
             except Exception as e:
-                print(f"Shutdown error: {e!r}")
+                log_returns.log_bot_error("Shutdown error", e)
             self._bot = None
             self._task = None
             self._loop = None
             loop.close()
+            log_returns.log_bot_offline()
             self.status.emit("offline")
 
     @staticmethod

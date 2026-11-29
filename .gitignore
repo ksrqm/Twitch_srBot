@@ -11,3 +11,4 @@ build/
 dist/
 global_options.json
 bot_files/SongRequest/options/song_request_options.json
+logs/
