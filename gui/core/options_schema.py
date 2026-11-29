@@ -12,6 +12,7 @@ class OptionFieldSpec:
     label: str
     field_type: FieldType
     store: StoreKind
+    group: str = ""   # fields with the same group share one card
     default: Any = None
     min_val: int | None = None
     max_val: int | None = None

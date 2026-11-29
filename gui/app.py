@@ -11,10 +11,12 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from gui.theme.animations import fade_in
 from gui.core.bot_runner import BotRunner
 from gui.core.console_stream import LogEmitter, StreamToSignal
 from gui.context import AppContext
 from gui.registry import FEATURES
+from gui.widgets.smooth_scroll import SmoothScrollArea
 from gui.shell.sidebar import Sidebar
 from gui.shell.logo_panel import LogoPanel
 from bot_files.paths import resource_path
@@ -55,7 +57,7 @@ class MainWindow(QMainWindow):
                 widget.setObjectName("Page")
                 widget.setAttribute(Qt.WA_StyledBackground, True)
 
-                scroll = QScrollArea()
+                scroll = SmoothScrollArea()
                 scroll.setWidgetResizable(True)
                 scroll.setFrameShape(QFrame.NoFrame)
                 scroll.setWidget(widget)
@@ -73,6 +75,7 @@ class MainWindow(QMainWindow):
 
     def _on_page_selected(self, key: str):
         self.stack.setCurrentIndex(self._page_indices[key])
+        fade_in(self.stack.currentWidget(), 160)
 
     def closeEvent(self, event):
         sys.stdout = self._orig_stdout

@@ -23,22 +23,22 @@ def _sr(key, label, ftype, **kw):
 
 
 GLOBAL_FIELDS: tuple[OptionFieldSpec, ...] = (
-    _g("TWITCH_TOKEN", "Twitch Token", "secret", requires_restart=True),
-    _g("TWITCH_CHANNEL", "Twitch Channel", "str", requires_restart=True, normalize=_login),
-    _g("USERS_WITH_PERMS", "Users with permissions", "list", normalize=_login),
+    _g("TWITCH_TOKEN", "Twitch Token", "secret", requires_restart=True, group="Twitch"),
+    _g("TWITCH_CHANNEL", "Twitch Channel", "str", requires_restart=True, normalize=_login, group="Twitch"),
+    _g("USERS_WITH_PERMS", "Users with permissions", "list", normalize=_login, group="Permissions"),
 )
 
 SR_FIELDS: tuple[OptionFieldSpec, ...] = (
-    _sr("AUTO_PLAYLIST", "Auto playlist", "bool"),
-    _sr("OSU_STATE", "osu! integration", "bool"),
-    _sr("OSU_SONGS_PATH", "osu! Songs folder", "path"),
-    _sr("LOCAL_PLAYLIST_PATH", "Local playlist folder", "path"),
-    _sr("VOLUME", "Volume", "int", min_val=0, max_val=100),
-    _sr("MAX_SONG_LENGTH", "Max song length (s)", "int", min_val=1, max_val=36000),
-    _sr("BANNED_WORDS", "Banned words", "list", normalize=_lower),
-    _sr("SONG_USER_COOLDOWN", "User cooldown (s)", "int", min_val=0, max_val=86400),
-    _sr("SONG_GLOBAL_COOLDOWN", "Global cooldown (s)", "int", min_val=0, max_val=86400),
-    _sr("RASCAL_REPLY_COOLDOWN", "Rascal reply cooldown (s)", "int", min_val=0, max_val=86400),
+    _sr("AUTO_PLAYLIST", "Auto playlist", "bool", group="Playlist"),
+    _sr("OSU_STATE", "osu! integration", "bool", group="Playlist"),
+    _sr("OSU_SONGS_PATH", "osu! Songs folder", "path", group="Playlist"),
+    _sr("LOCAL_PLAYLIST_PATH", "Local playlist folder", "path", group="Playlist"),
+    _sr("VOLUME", "Volume", "int", min_val=0, max_val=100, group="Playback"),
+    _sr("MAX_SONG_LENGTH", "Max song length (s)", "int", min_val=1, max_val=36000, group="Playback"),
+    _sr("BANNED_WORDS", "Banned words", "list", normalize=_lower, group="Chat & limits"),
+    _sr("SONG_USER_COOLDOWN", "User cooldown (s)", "int", min_val=0, max_val=86400, group="Chat & limits"),
+    _sr("SONG_GLOBAL_COOLDOWN", "Global cooldown (s)", "int", min_val=0, max_val=86400, group="Chat & limits"),
+    _sr("RASCAL_REPLY_COOLDOWN", "Rascal reply cooldown (s)", "int", min_val=0, max_val=86400, group="Chat & limits"),
 )
 
 

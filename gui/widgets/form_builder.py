@@ -3,6 +3,10 @@ from typing import Any
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
+    QAbstractSpinBox,
+    QFrame,
+    QLabel,
+    QVBoxLayout,
     QCheckBox,
     QFileDialog,
     QFormLayout,
@@ -14,6 +18,7 @@ from PySide6.QtWidgets import (
 )
 
 from gui.core.options_schema import OptionFieldSpec
+from gui.theme.utils import set_props
 
 
 class _NoWheelSpinBox(QSpinBox):
@@ -22,6 +27,9 @@ class _NoWheelSpinBox(QSpinBox):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)   # no up/down arrows
+        self.setMinimumWidth(110)
+        self.setMaximumWidth(160)
 
     def wheelEvent(self, event):
         event.ignore()
@@ -40,14 +48,36 @@ class SchemaFormBuilder(QWidget):
         self._build_ui()
 
     def _build_ui(self) -> None:
-        layout = QFormLayout(self)
-        layout.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.ExpandingFieldsGrow)
+        root = QVBoxLayout(self)
+        root.setContentsMargins(0, 0, 0, 0)
+        root.setSpacing(16)
 
+        forms: dict[str, QFormLayout] = {}   # one card per group, in order of appearance
         for spec in self._fields:
+            if spec.group not in forms:
+                forms[spec.group] = self._add_card(root, spec.group)
             widget, getter, setter = self._create_field_control(spec)
             self._getters[spec.key] = getter
             self._setters[spec.key] = setter
-            layout.addRow(spec.label, widget)
+            forms[spec.group].addRow(spec.label, widget)
+
+    def _add_card(self, root: QVBoxLayout, title: str) -> QFormLayout:
+        card = QFrame(self)
+        card.setObjectName("Card")
+        outer = QVBoxLayout(card)
+        outer.setContentsMargins(20, 16, 20, 16)
+        outer.setSpacing(12)
+        if title:
+            heading = QLabel(title, card)
+            heading.setObjectName("CardTitle")
+            outer.addWidget(heading)
+        form = QFormLayout()
+        form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.ExpandingFieldsGrow)
+        form.setHorizontalSpacing(20)
+        form.setVerticalSpacing(12)
+        outer.addLayout(form)
+        root.addWidget(card)
+        return form
 
     def _create_field_control(self, spec: OptionFieldSpec):
         if spec.field_type == "bool":
@@ -76,6 +106,7 @@ class SchemaFormBuilder(QWidget):
             edit.setEchoMode(QLineEdit.EchoMode.Password)
             toggle_btn = QPushButton("Show", row)
             toggle_btn.setCheckable(True)
+            set_props(toggle_btn, role="secondary")
 
             def _toggle(checked: bool, e=edit, b=toggle_btn) -> None:
                 e.setEchoMode(QLineEdit.EchoMode.Normal if checked else QLineEdit.EchoMode.Password)
@@ -99,8 +130,9 @@ class SchemaFormBuilder(QWidget):
             h.setContentsMargins(0, 0, 0, 0)
             edit = QLineEdit(row)
             browse_btn = QPushButton("Browse…", row)
+            set_props(browse_btn, role="secondary")
 
-            def _browse(e=edit) -> None:
+            def _browse(_checked=False, e=edit) -> None:   # clicked() passes a bool first
                 start_dir = e.text().strip() or str(Path.home())
                 chosen = QFileDialog.getExistingDirectory(self, f"Select folder — {spec.label}", start_dir)
                 if chosen:

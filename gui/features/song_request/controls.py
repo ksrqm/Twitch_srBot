@@ -51,6 +51,12 @@ def current() -> str | None:
     return song.title
 
 
+def requested_by() -> str | None:
+    """Who requested the current song (only set for YouTube requests)."""
+    song = player_setup.player.current_song
+    return song.requested_by if song else None
+
+
 def duration() -> float:
     return player_setup.player.get_duration()
 

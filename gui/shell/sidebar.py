@@ -3,12 +3,15 @@ from PySide6.QtWidgets import (
     QButtonGroup,
     QFrame,
     QPushButton,
-    QScrollArea,
     QVBoxLayout,
     QWidget,
 )
 
 from gui.core.feature import Feature
+from gui.widgets.hover_button import HoverButton
+from gui.widgets.smooth_scroll import SmoothScrollArea
+
+QWIDGETSIZE_MAX = 16777215   # Qt's "no maximum"
 
 
 class CollapsibleSection(QWidget):
@@ -36,23 +39,30 @@ class CollapsibleSection(QWidget):
         self._anim = QPropertyAnimation(self._content, b"maximumHeight", self)
         self._anim.setDuration(180)
         self._anim.setEasingCurve(QEasingCurve.OutCubic)
+        self._anim.finished.connect(self._on_anim_finished)
+
+        if not expanded:
+            self._content.setMaximumHeight(0)
 
         self._update_header_text()
 
     def add_button(self, btn: QPushButton):
         self._content_layout.addWidget(btn)
-        target = self._content.sizeHint().height() if self._expanded else 0
-        self._content.setMaximumHeight(target)
 
     def toggle(self):
         self._expanded = not self._expanded
         self._update_header_text()
 
+        # measure now, when the stylesheet is applied; a sizeHint taken while the
+        # widget is being built is too small
         self._anim.stop()
-        self._anim.setStartValue(self._content.maximumHeight())
-        target = self._content.sizeHint().height() if self._expanded else 0
-        self._anim.setEndValue(target)
+        self._anim.setStartValue(self._content.height())
+        self._anim.setEndValue(self._content_layout.sizeHint().height() if self._expanded else 0)
         self._anim.start()
+
+    def _on_anim_finished(self):
+        if self._expanded:
+            self._content.setMaximumHeight(QWIDGETSIZE_MAX)   # let it follow its layout again
 
     def _update_header_text(self):
         arrow = "▾" if self._expanded else "▸"
@@ -77,7 +87,7 @@ class Sidebar(QFrame):
         outer.setContentsMargins(0, 0, 0, 0)
         outer.setSpacing(0)
 
-        scroll = QScrollArea()
+        scroll = SmoothScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QFrame.NoFrame)
 
@@ -94,7 +104,7 @@ class Sidebar(QFrame):
         for feature in features:
             section = CollapsibleSection(feature.title, expanded=True)
             for page in feature.pages:
-                btn = QPushButton(page.title)
+                btn = HoverButton(page.title)
                 btn.setObjectName("SidebarItem")
                 btn.setCheckable(True)
                 btn.setCursor(Qt.PointingHandCursor)

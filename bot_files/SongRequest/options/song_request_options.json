@@ -1,9 +1,9 @@
 {
-  "AUTO_PLAYLIST": false,
-  "OSU_STATE": false,
-  "OSU_SONGS_PATH": "",
-  "LOCAL_PLAYLIST_PATH": "",
-  "VOLUME": 20,
+  "AUTO_PLAYLIST": true,
+  "OSU_STATE": true,
+  "OSU_SONGS_PATH": "C:\\Users\\filip\\AppData\\Local\\osu!\\Songs",
+  "LOCAL_PLAYLIST_PATH": "C:\\Users\\filip\\Desktop\\hdf\\bindy",
+  "VOLUME": 40,
   "MAX_SONG_LENGTH": 480,
   "BANNED_WORDS": [
     "nigga",

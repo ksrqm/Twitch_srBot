@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from gui.theme.animations import fade_in
 from gui.context import AppContext
 from gui.features.song_request import controls
 from gui.theme.utils import set_props
@@ -69,6 +70,7 @@ class DashboardPage(QWidget):
     def __init__(self, ctx: AppContext):
         super().__init__()
         self._online = False
+        self._shown_title: str | None = None   # to animate only when the song changes
         self._cover_path: str | None = None
 
         layout = QVBoxLayout(self)
@@ -142,6 +144,12 @@ class DashboardPage(QWidget):
         self.current_title = QLabel("Nothing playing")
         self.current_title.setObjectName("CurrentTitle")
         self.current_title.setWordWrap(True)
+        self.current_title.setTextFormat(Qt.PlainText)   # titles come from viewers: never render as HTML
+
+        self.current_requester = QLabel("")
+        self.current_requester.setObjectName("Small")
+        self.current_requester.setTextFormat(Qt.PlainText)
+        self.current_requester.setVisible(False)
 
         meta_row = QHBoxLayout()
         meta_row.setSpacing(12)
@@ -175,6 +183,7 @@ class DashboardPage(QWidget):
         text_col = QVBoxLayout()
         text_col.setSpacing(8)
         text_col.addWidget(self.current_title)
+        text_col.addWidget(self.current_requester)
         text_col.addLayout(meta_row)
         text_col.addWidget(self.progress_slider)
         text_col.addLayout(seek_row)
@@ -339,6 +348,8 @@ class DashboardPage(QWidget):
         has_song = bool(self._online and title)
         if not has_song:
             self._update_cover(None)
+            self._shown_title = None
+            self.current_requester.setVisible(False)
             self.current_title.setText("Nothing playing")
             self.current_status.setText("Offline" if not self._online else "Idle")
             self.current_time.setText("00:00 / --:--")
@@ -350,7 +361,14 @@ class DashboardPage(QWidget):
             return
 
         self.current_title.setText(title)
+        requester = controls.requested_by()
+        self.current_requester.setText(f"requested by {requester}" if requester else "")
+        self.current_requester.setVisible(bool(requester))
         self._update_cover(controls.cover())
+        if title != self._shown_title:
+            self._shown_title = title
+            for widget in (self.current_title, self.current_requester, self.cover_label):
+                fade_in(widget)
         self.current_status.setText("Paused" if controls.is_paused() else "Playing")
 
         shown_elapsed = min(elapsed, total) if total > 0.0 else elapsed
