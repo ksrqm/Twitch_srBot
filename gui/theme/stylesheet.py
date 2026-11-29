@@ -56,6 +56,27 @@ def build_qss(p: dict[str, str]) -> str:
         font-weight: 600;
     }}
 
+    #SidebarPinned {{
+        border-top: 1px solid {p['border']};
+    }}
+
+    QComboBox {{
+        background-color: {p['surface_dark']};
+        border: 1px solid {p['border']};
+        border-radius: 4px;
+        padding: 6px 8px;
+        min-width: 180px;
+    }}
+    QComboBox:focus {{
+        border: 1px solid {p['accent']};
+    }}
+    QComboBox QAbstractItemView {{
+        background-color: {p['surface_dark']};
+        border: 1px solid {p['border']};
+        selection-background-color: {p['accent']};
+        outline: 0;
+    }}
+
     QScrollBar:vertical {{
         background: transparent;
         width: 8px;

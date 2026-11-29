@@ -75,6 +75,7 @@ class Sidebar(QFrame):
     def __init__(
             self,
             features: list[Feature],
+            pinned: list[Feature] | None = None,
             header: QWidget | None = None,
             footer: QWidget | None = None,
             parent=None,
@@ -102,19 +103,7 @@ class Sidebar(QFrame):
         self._buttons: dict[str, QPushButton] = {}
 
         for feature in features:
-            section = CollapsibleSection(feature.title, expanded=True)
-            for page in feature.pages:
-                btn = HoverButton(page.title)
-                btn.setObjectName("SidebarItem")
-                btn.setCheckable(True)
-                btn.setCursor(Qt.PointingHandCursor)
-                btn.clicked.connect(lambda _checked, k=page.key: self.page_selected.emit(k))
-
-                self._btn_group.addButton(btn)
-                self._buttons[page.key] = btn
-                section.add_button(btn)
-
-            self._list_layout.addWidget(section)
+            self._list_layout.addWidget(self._make_section(feature))
 
         self._list_layout.addStretch()
         scroll.setWidget(container)
@@ -124,8 +113,32 @@ class Sidebar(QFrame):
 
         outer.addWidget(scroll, stretch=1)
 
+        if pinned:
+            box = QFrame()
+            box.setObjectName("SidebarPinned")
+            box_layout = QVBoxLayout(box)
+            box_layout.setContentsMargins(8, 6, 8, 8)
+            box_layout.setSpacing(4)
+            for feature in pinned:
+                box_layout.addWidget(self._make_section(feature))
+            outer.addWidget(box)
+
         if footer is not None:
             outer.addWidget(footer)
+
+    def _make_section(self, feature: Feature) -> CollapsibleSection:
+        section = CollapsibleSection(feature.title, expanded=True)
+        for page in feature.pages:
+            btn = HoverButton(page.title)
+            btn.setObjectName("SidebarItem")
+            btn.setCheckable(True)
+            btn.setCursor(Qt.PointingHandCursor)
+            btn.clicked.connect(lambda _checked, k=page.key: self.page_selected.emit(k))
+
+            self._btn_group.addButton(btn)
+            self._buttons[page.key] = btn
+            section.add_button(btn)
+        return section
 
     def select_page(self, key: str):
         btn = self._buttons.get(key)
