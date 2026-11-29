@@ -8,3 +8,5 @@ log.txt
 stuff_WTF
 bot_files/SR/options/sr_options.json
 *.exe
+build/
+dist/
