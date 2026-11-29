@@ -1,6 +1,7 @@
 from bot_files.SongRequest import playlist_randomizer, que
 from bot_files.SongRequest.player import player_setup
 from bot_files.logger import log_returns
+from bot_files.SongRequest import que
 
 NICK = "dashboard"   # shown in the console, like a chatter's name
 
@@ -79,3 +80,16 @@ def set_elapsed(seconds: float) -> None:
 def cover() -> str | None:
     song = player_setup.player.current_song
     return song.cover_path if song else None
+
+def queue_items() -> list[dict]:
+    items: list[dict] = []
+    for song in que.get_queue():
+        items.append(
+            {
+                "id": song.get("id"),
+                "title": str(song.get("title") or ""),
+                "user": str(song.get("user") or ""),
+                "duration": song.get("duration"),
+            }
+        )
+    return items
