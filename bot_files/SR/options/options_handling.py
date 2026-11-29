@@ -5,7 +5,7 @@ import os
 from bot_files.paths import app_dir
 
 # next to this file, no matter which folder the bot is started from
-OPTIONS_PATH = app_dir() / "sr_options.json"
+OPTIONS_PATH = app_dir() / "song_request_options.json"
 
 sr_options = {}
 
