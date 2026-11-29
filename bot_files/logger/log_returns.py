@@ -11,11 +11,29 @@ _queue = get_logger("queue")
 _player = get_logger("player")
 _options = get_logger("options")
 _gui = get_logger("gui")
-
+_update = get_logger("update")
 
 def _error(logger, context, exc):
     detail = f"{type(exc).__name__}: {exc}" if str(exc) else type(exc).__name__
     logger.error("%s: %s", context, detail, exc_info=exc)   # traceback only goes to the file
+
+########################################################################################
+# BOT UPDATER                       (bot_files/updater)
+########################################################################################
+def log_ytdlp_ok(version):
+    _update.info("yt-dlp %s is up to date", version)
+
+def log_ytdlp_outdated(installed, latest):
+    _update.warning(
+        "yt-dlp %s is installed, %s is available. YouTube changes often: update if requests start failing.",
+        installed, latest,
+    )
+
+def log_ytdlp_updated(version):
+    _update.info("yt-dlp updated to %s. Restart the app to use it", version)
+
+def log_ytdlp_check_failed(exc):
+    _update.debug("yt-dlp update check failed: %s: %s", type(exc).__name__, exc)   # file only
 
 
 ########################################################################################

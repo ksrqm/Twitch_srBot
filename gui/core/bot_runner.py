@@ -6,7 +6,7 @@ from PySide6.QtCore import QObject, Signal
 from bot_files.SongRequest.bot_setup import create_bot
 from bot_files.SongRequest.events_commands import srbot_events
 from bot_files.logger import log_returns
-
+from bot_files import updater
 
 class BotRunner(QObject):
     status = Signal(str)
@@ -26,6 +26,7 @@ class BotRunner(QObject):
         self._thread = threading.Thread(target=self._run, daemon=True)
         self._thread.start()
         log_returns.log_bot_starting()
+        updater.check_in_background()
 
     def stop(self):
         loop = self._loop
