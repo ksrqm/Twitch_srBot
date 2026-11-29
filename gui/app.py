@@ -15,7 +15,7 @@ from gui.theme.animations import fade_in
 from gui.core.bot_runner import BotRunner
 from gui.core.console_stream import LogEmitter, StreamToSignal
 from gui.context import AppContext
-from gui.registry import FEATURES
+from gui.registry import FEATURES, SETTINGS
 from gui.widgets.smooth_scroll import SmoothScrollArea
 from gui.shell.sidebar import Sidebar
 from gui.shell.logo_panel import LogoPanel
@@ -46,12 +46,14 @@ class MainWindow(QMainWindow):
         root_layout.setContentsMargins(0, 0, 0, 0)
         root_layout.setSpacing(0)
 
-        self.sidebar = Sidebar(FEATURES, header=LogoPanel())
+        self.sidebar = Sidebar(FEATURES, pinned=SETTINGS, header=LogoPanel())
         self.stack = QStackedWidget()
         self._page_indices: dict[str, int] = {}
+        self._current_key: str | None = None
+        self._previous_key: str | None = None
 
         first_key = None
-        for feature in FEATURES:
+        for feature in (*FEATURES, *SETTINGS):
             for page in feature.pages:
                 widget = page.factory(self.ctx)
                 widget.setObjectName("Page")
@@ -66,6 +68,7 @@ class MainWindow(QMainWindow):
                 if first_key is None:
                     first_key = page.key
 
+        self.ctx.go_back = self._go_back
         self.sidebar.page_selected.connect(self._on_page_selected)
         if first_key is not None:
             self.sidebar.select_page(first_key)
@@ -73,7 +76,13 @@ class MainWindow(QMainWindow):
         root_layout.addWidget(self.sidebar)
         root_layout.addWidget(self.stack, stretch=1)
 
+    def _go_back(self) -> None:
+        if self._previous_key is not None:
+            self.sidebar.select_page(self._previous_key)
+
     def _on_page_selected(self, key: str):
+        if key != self._current_key:
+            self._previous_key, self._current_key = self._current_key, key
         self.stack.setCurrentIndex(self._page_indices[key])
         fade_in(self.stack.currentWidget(), 160)
 

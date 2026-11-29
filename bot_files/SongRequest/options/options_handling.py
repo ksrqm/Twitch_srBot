@@ -14,6 +14,8 @@ DEFAULT_SR_OPTIONS: dict[str, Any] = {
     "VOLUME": 20,
     "MAX_SONG_LENGTH": 480,   # seconds
     "BANNED_WORDS": ["nigga", "nigger", "niggas", "niggers"],
+    "MAX_QUEUE_SIZE": 20,
+    "SONGS_PER_USER": 1,
     "SONG_USER_COOLDOWN": 15,
     "SONG_GLOBAL_COOLDOWN": 3,
     "RASCAL_REPLY_COOLDOWN": 60,
