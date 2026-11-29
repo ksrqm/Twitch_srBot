@@ -1,132 +1,56 @@
-from dataclasses import dataclass
-from typing import Any, Literal
+from pathlib import Path
+from typing import Any
 
-from bot_files.SongRequest.options.options_handling import DEFAULT_SR_OPTIONS
-from bot_files.SongRequest.options.global_options import DEFAULT_GLOBAL_OPTIONS
-
-FieldType = Literal["bool", "int", "str", "path", "list", "secret"]
-StoreKind = Literal["global", "sr"]
+from bot_files.SongRequest.options.global_options import DEFAULT_GLOBAL_OPTIONS as G
+from bot_files.SongRequest.options.options_handling import DEFAULT_SR_OPTIONS as SR
+from gui.core.options_schema import OptionFieldSpec
 
 
-@dataclass(frozen=True)
-class OptionFieldSpec:
-    key: str
-    label: str
-    field_type: FieldType
-    store: StoreKind
-    min_val: int | None = None
-    max_val: int | None = None
-    requires_restart: bool = False
+def _login(text: str) -> str:
+    return text.lstrip("#@").lower()
 
-    @property
-    def default(self) -> Any:
-        source = DEFAULT_GLOBAL_OPTIONS if self.store == "global" else DEFAULT_SR_OPTIONS
-        return source[self.key]
+
+def _lower(text: str) -> str:
+    return text.lower()
+
+
+def _g(key, label, ftype, **kw):
+    return OptionFieldSpec(key, label, ftype, "global", default=G[key], **kw)
+
+
+def _sr(key, label, ftype, **kw):
+    return OptionFieldSpec(key, label, ftype, "sr", default=SR[key], **kw)
 
 
 GLOBAL_FIELDS: tuple[OptionFieldSpec, ...] = (
-    OptionFieldSpec(
-        key="TWITCH_TOKEN",
-        label="Twitch Token",
-        field_type="secret",
-        store="global",
-        requires_restart=True,
-    ),
-    OptionFieldSpec(
-        key="TWITCH_CHANNEL",
-        label="Twitch Channel",
-        field_type="str",
-        store="global",
-        requires_restart=True,
-    ),
-    OptionFieldSpec(
-        key="USERS_WITH_PERMS",
-        label="Users with permissions",
-        field_type="list",
-        store="global",
-        requires_restart=False,
-    ),
+    _g("TWITCH_TOKEN", "Twitch Token", "secret", requires_restart=True),
+    _g("TWITCH_CHANNEL", "Twitch Channel", "str", requires_restart=True, normalize=_login),
+    _g("USERS_WITH_PERMS", "Users with permissions", "list", normalize=_login),
 )
 
 SR_FIELDS: tuple[OptionFieldSpec, ...] = (
-    OptionFieldSpec(
-        key="AUTO_PLAYLIST",
-        label="Auto playlist",
-        field_type="bool",
-        store="sr",
-        requires_restart=False,
-    ),
-    OptionFieldSpec(
-        key="OSU_STATE",
-        label="osu! integration",
-        field_type="bool",
-        store="sr",
-        requires_restart=False,
-    ),
-    OptionFieldSpec(
-        key="OSU_SONGS_PATH",
-        label="osu! Songs folder",
-        field_type="path",
-        store="sr",
-        requires_restart=False,
-    ),
-    OptionFieldSpec(
-        key="LOCAL_PLAYLIST_PATH",
-        label="Local playlist folder",
-        field_type="path",
-        store="sr",
-        requires_restart=False,
-    ),
-    OptionFieldSpec(
-        key="VOLUME",
-        label="Volume",
-        field_type="int",
-        store="sr",
-        min_val=0,
-        max_val=100,
-        requires_restart=False,
-    ),
-    OptionFieldSpec(
-        key="MAX_SONG_LENGTH",
-        label="Max song length (s)",
-        field_type="int",
-        store="sr",
-        min_val=1,
-        max_val=36000,
-        requires_restart=False,
-    ),
-    OptionFieldSpec(
-        key="BANNED_WORDS",
-        label="Banned words",
-        field_type="list",
-        store="sr",
-        requires_restart=False,
-    ),
-    OptionFieldSpec(
-        key="SONG_USER_COOLDOWN",
-        label="User cooldown (s)",
-        field_type="int",
-        store="sr",
-        min_val=0,
-        max_val=86400,
-        requires_restart=False,
-    ),
-    OptionFieldSpec(
-        key="SONG_GLOBAL_COOLDOWN",
-        label="Global cooldown (s)",
-        field_type="int",
-        store="sr",
-        min_val=0,
-        max_val=86400,
-        requires_restart=False,
-    ),
-    OptionFieldSpec(
-        key="RASCAL_REPLY_COOLDOWN",
-        label="Rascal reply cooldown (s)",
-        field_type="int",
-        store="sr",
-        min_val=0,
-        max_val=86400,
-        requires_restart=False,
-    ),
+    _sr("AUTO_PLAYLIST", "Auto playlist", "bool"),
+    _sr("OSU_STATE", "osu! integration", "bool"),
+    _sr("OSU_SONGS_PATH", "osu! Songs folder", "path"),
+    _sr("LOCAL_PLAYLIST_PATH", "Local playlist folder", "path"),
+    _sr("VOLUME", "Volume", "int", min_val=0, max_val=100),
+    _sr("MAX_SONG_LENGTH", "Max song length (s)", "int", min_val=1, max_val=36000),
+    _sr("BANNED_WORDS", "Banned words", "list", normalize=_lower),
+    _sr("SONG_USER_COOLDOWN", "User cooldown (s)", "int", min_val=0, max_val=86400),
+    _sr("SONG_GLOBAL_COOLDOWN", "Global cooldown (s)", "int", min_val=0, max_val=86400),
+    _sr("RASCAL_REPLY_COOLDOWN", "Rascal reply cooldown (s)", "int", min_val=0, max_val=86400),
 )
+
+
+def validate_sr(values: dict[str, Any]) -> str | None:
+    """Error text for the first problem, or None. Empty paths are fine unless a feature needs them."""
+    for spec in SR_FIELDS:
+        path = values.get(spec.key)
+        if spec.field_type == "path" and path and not Path(path).is_dir():
+            return f"{spec.label}: folder does not exist"
+    if values.get("AUTO_PLAYLIST"):
+        if values.get("OSU_STATE") and not values.get("OSU_SONGS_PATH"):
+            return "osu! integration needs the osu! Songs folder"
+        if not values.get("OSU_STATE") and not values.get("LOCAL_PLAYLIST_PATH"):
+            return "Auto playlist needs the Local playlist folder"
+    return None

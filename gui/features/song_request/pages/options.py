@@ -10,7 +10,8 @@ from PySide6.QtWidgets import (
 )
 
 from bot_files.SongRequest.options.options_handling import DEFAULT_SR_OPTIONS, sr_options
-from gui.features.song_request.schema import SR_FIELDS
+from bot_files.SongRequest.player import player_setup
+from gui.features.song_request.schema import SR_FIELDS, validate_sr
 from gui.widgets.form_builder import SchemaFormBuilder
 
 
@@ -64,6 +65,11 @@ class OptionsPage(QWidget):
 
         layout.addStretch()
 
+    def showEvent(self, event) -> None:
+        super().showEvent(event)
+        # volume can change on the Dashboard / via chat; don't save a stale value
+        self.form.set_value("VOLUME", player_setup.player.volume)
+
     def reload_from_store(self) -> None:
         sr_options.load()
         self.form.load(sr_options.as_dict())
@@ -75,12 +81,23 @@ class OptionsPage(QWidget):
 
     def _on_save_clicked(self) -> None:
         values = self.form.collect()
+        error = validate_sr(values)
+        if error:
+            self.status_label.setText(f"Not saved: {error}")
+            return
+
+        before = sr_options.as_dict()
         try:
             sr_options.update(values)
         except OSError as exc:
             self.status_label.setText(f"Failed to save options: {exc}")
             return
 
-        self.status_label.setText("Saved Song Request options.")
+        player_setup.player.set_volume(values["VOLUME"], persist=False)   # already saved above
+        restart = [f.label for f in SR_FIELDS if f.requires_restart and before[f.key] != values[f.key]]
+        msg = "Saved Song Request options."
+        if restart:
+            msg += " Restart the bot to apply: " + ", ".join(restart)
+        self.status_label.setText(msg)
         if self._on_options_saved is not None:
             self._on_options_saved(values)

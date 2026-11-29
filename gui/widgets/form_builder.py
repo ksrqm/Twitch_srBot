@@ -1,6 +1,7 @@
 from pathlib import Path
 from typing import Any
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QCheckBox,
     QFileDialog,
@@ -12,7 +13,18 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from gui.features.song_request.schema import OptionFieldSpec
+from gui.core.options_schema import OptionFieldSpec
+
+
+class _NoWheelSpinBox(QSpinBox):
+    """Scrolling the page must not change the value."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+
+    def wheelEvent(self, event):
+        event.ignore()
 
 
 class SchemaFormBuilder(QWidget):
@@ -43,15 +55,18 @@ class SchemaFormBuilder(QWidget):
             return cb, cb.isChecked, lambda v, w=cb: w.setChecked(bool(v))
 
         if spec.field_type == "int":
-            sb = QSpinBox(self)
+            sb = _NoWheelSpinBox(self)
             lo = spec.min_val if spec.min_val is not None else -1_000_000_000
             hi = spec.max_val if spec.max_val is not None else 1_000_000_000
             sb.setRange(lo, hi)
-            return (
-                sb,
-                sb.value,
-                lambda v, w=sb, lo=lo, hi=hi: w.setValue(max(lo, min(hi, int(v)))),
-            )
+            def _set_int(v, w=sb, lo=lo, hi=hi, default=spec.default) -> None:
+                try:
+                    number = int(v)
+                except (TypeError, ValueError):
+                    number = int(default or 0)   # wrong type in the JSON file
+                w.setValue(max(lo, min(hi, number)))
+
+            return sb, sb.value, _set_int
 
         if spec.field_type == "secret":
             row = QWidget(self)
@@ -107,16 +122,14 @@ class SchemaFormBuilder(QWidget):
             edit = QLineEdit(self)
             edit.setPlaceholderText("Comma-separated values")
 
-            def _get_list(e=edit, key=spec.key) -> list[str]:
+            def _get_list(e=edit, norm=spec.normalize) -> list[str]:
                 parts = [item.strip() for item in e.text().split(",")]
                 cleaned: list[str] = []
                 for item in parts:
                     if not item:
                         continue
-                    if key == "USERS_WITH_PERMS":
-                        item = item.lstrip("@").lower()
-                    elif key == "BANNED_WORDS":
-                        item = item.lower()
+                    if norm:
+                        item = norm(item)
                     if item and item not in cleaned:
                         cleaned.append(item)
                 return cleaned
@@ -132,11 +145,9 @@ class SchemaFormBuilder(QWidget):
         # Default: "str" (e.g. TWITCH_CHANNEL)
         edit = QLineEdit(self)
 
-        def _get_str(e=edit, key=spec.key) -> str:
+        def _get_str(e=edit, norm=spec.normalize) -> str:
             val = e.text().strip()
-            if key == "TWITCH_CHANNEL":
-                val = val.lstrip("#@").lower()
-            return val
+            return norm(val) if norm else val
 
         return edit, _get_str, lambda v, e=edit: e.setText(str(v or ""))
 
@@ -146,6 +157,11 @@ class SchemaFormBuilder(QWidget):
             setter = self._setters.get(spec.key)
             if setter:
                 setter(val)
+
+    def set_value(self, key: str, value: Any) -> None:
+        setter = self._setters.get(key)
+        if setter:
+            setter(value)
 
     def collect(self) -> dict[str, Any]:
         return {spec.key: self._getters[spec.key]() for spec in self._fields}
