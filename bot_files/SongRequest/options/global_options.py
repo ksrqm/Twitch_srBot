@@ -12,6 +12,10 @@ DEFAULT_GLOBAL_OPTIONS = {
 options = JsonOptions(app_dir() / "global_options.json", DEFAULT_GLOBAL_OPTIONS)
 
 
+def ensure_files() -> None:
+    options.ensure_files()
+
+
 def reload() -> bool:
     return options.load()
 
