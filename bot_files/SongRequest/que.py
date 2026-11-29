@@ -1,17 +1,23 @@
+import copy
+import itertools
+import threading
+
 from bot_files.SongRequest.options import global_options
 from bot_files.logger import current_time
 from bot_files.SongRequest import playlist_randomizer
 from bot_files.SongRequest.options.options_handling import sr_options
 
 song_queue = []
+_id_counter = itertools.count(1)
+_queue_lock = threading.Lock()
 
 
-def is_full():
+def _is_full_locked() -> bool:
     max_size = sr_options.get_int("MAX_QUEUE_SIZE", lo=1)
     return len(song_queue) >= max_size
 
 
-def user_can_add(ctx):
+def _user_can_add_locked(ctx) -> bool:
     name = ctx.author.name.lower()
     if name == global_options.channel():
         return True
@@ -20,10 +26,22 @@ def user_can_add(ctx):
     return user_songs < per_user_limit
 
 
-def add_to_queue(song, ctx):
-    if is_full() or not user_can_add(ctx):
-        return False
-    song_queue.append(song)
+def is_full() -> bool:
+    with _queue_lock:
+        return _is_full_locked()
+
+
+def user_can_add(ctx) -> bool:
+    with _queue_lock:
+        return _user_can_add_locked(ctx)
+
+
+def add_to_queue(song, ctx) -> bool:
+    with _queue_lock:
+        if _is_full_locked() or not _user_can_add_locked(ctx):
+            return False
+        song["id"] = next(_id_counter)
+        song_queue.append(song)
 
     current_time.log_time(
         f"Added: {song['title']}, duration: {song['duration']}, "
@@ -33,12 +51,14 @@ def add_to_queue(song, ctx):
 
 
 def get_next_song():
-    if song_queue:
-        return song_queue.pop(0)
-    elif playlist_randomizer.auto_playlist_enabled():
+    with _queue_lock:
+        if song_queue:
+            return song_queue.pop(0)
+    if playlist_randomizer.auto_playlist_enabled():
         return playlist_randomizer.get_random_song()
     return None
 
 
-def get_queue():
-    return song_queue.copy()
+def get_queue() -> list[dict]:
+    with _queue_lock:
+        return copy.deepcopy(song_queue)
