@@ -13,6 +13,8 @@ import threading
 from pathlib import Path
 from typing import Any
 
+from bot_files.logger import log_returns
+
 
 class JsonOptions:
     def __init__(self, path: Path, defaults: dict[str, Any]):
@@ -31,6 +33,7 @@ class JsonOptions:
             except FileNotFoundError:
                 return False
             except (OSError, ValueError):
+                log_returns.log_options_broken(self.path)
                 try:
                     shutil.copy2(self.path, self.path.with_name(self.path.name + ".bak"))
                 except OSError:

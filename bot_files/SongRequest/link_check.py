@@ -75,9 +75,7 @@ async def handle_song(ctx):
 
     video_id = extract_video_id(args[1])
     link = f"https://www.youtube.com/watch?v={video_id}"
-
-    print("________________________________________________________________________________")
-    log_returns.log_answer(f"CHECKING LINK: {link}")
+    log_returns.log_lookup(link, ctx.author.name)
 
     try:
         # yt-dlp is blocking, so run it in a worker thread (and give up after a while)
@@ -88,7 +86,7 @@ async def handle_song(ctx):
         if not info:
             raise RuntimeError("no info returned")
     except Exception as e:
-        log_returns.log_answer(f"Lookup failed: {str(e)[:200]}")
+        log_returns.log_lookup_failed(link, e)
         await ctx.send("Couldn't load that video")
         return False
 
@@ -117,13 +115,13 @@ def filter_song(song_info):
 
     # no duration usually means a live stream, which would never end
     if duration is None or duration > max_seconds:
-        print("Song too long")
+        log_returns.log_rejected(song_info["user"], "too long", f"{song_info['title']} ({duration}s > {max_seconds}s)")
         return f"Song longer than {max_seconds // 60} minutes | {song_info['title']}"
 
     title = song_info["title"].lower()
     for word in sr_options.get_list("BANNED_WORDS"):
         if word.lower() in title:
-            print("Song filtered")
+            log_returns.log_rejected(song_info["user"], "banned word", f"'{word}' in {song_info['title']}")
             return "Song filtered"
 
     return None

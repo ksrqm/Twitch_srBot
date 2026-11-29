@@ -3,6 +3,7 @@ import random
 from pathlib import Path
 
 from bot_files.SongRequest.options.options_handling import sr_options
+from bot_files.logger import log_returns
 
 local_playlist = []
 
@@ -19,7 +20,7 @@ def setup_local_playlist():
 
     folder = sr_options.get_str("LOCAL_PLAYLIST_PATH")
     if not folder:
-        print("LOCAL_PLAYLIST_PATH is empty, no local playlist")
+        log_returns.log_playlist_problem("LOCAL_PLAYLIST_PATH is empty, no local playlist")
         return
     path = Path(folder)
 
@@ -30,7 +31,7 @@ def setup_local_playlist():
         and file.suffix.lower() == ".mp3"
     ]
 
-    print(f"Loaded {len(local_playlist)} songs")
+    log_returns.log_playlist_loaded(len(local_playlist))
 
 
 def get_random_song():

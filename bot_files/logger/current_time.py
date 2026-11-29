@@ -1,6 +1,5 @@
-from datetime import datetime
+from bot_files.logger.setup import get_logger
 
-def log_time(message):
-    time = datetime.now().strftime("%H:%M:%S")
-    print(f"[{time}] {message}")
 
+def log_time(message):          # deprecated: use log_returns.*
+    get_logger("sys").info(message)

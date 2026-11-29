@@ -37,10 +37,13 @@ async def play_local(path):
     await asyncio.sleep(1)
     while True:
         if player_setup.player.skip:
+            log_returns.log_song_end(name, "skipped")
             break
         state = player_setup.player.vlc_player.get_state()
         if state == vlc.State.Ended:
+            log_returns.log_song_end(name, "finished")
             break
         if state == vlc.State.Error:
+            log_returns.log_song_end(name, "vlc error")
             break
         await asyncio.sleep(1)

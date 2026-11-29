@@ -38,18 +38,20 @@ async def volume(ctx):
 @commands.command()
 async def pause(ctx):
     if has_perms(ctx):
+        will_be_paused = not player_setup.player.is_paused()   # read BEFORE toggling (vlc is async)
         player_setup.player.pause()
-        log_returns.log_pause(False, player_setup.player.is_playing(), ctx.author.name)
+        log_returns.log_pause(False, will_be_paused, ctx.author.name)
     else:
-        log_returns.log_pause(True, player_setup.player.is_playing(), ctx.author.name)
+        log_returns.log_pause(True, False, ctx.author.name)
         await deny(ctx)
 
 
 @commands.command()
 async def skip(ctx):
     if has_perms(ctx):
+        current = player_setup.player.current_song
         player_setup.player.skip_song()
-        log_returns.log_skip(False, ctx.author.name)
+        log_returns.log_skip(False, ctx.author.name, current.title if current else None)
     else:
         log_returns.log_skip(True, ctx.author.name)
         await deny(ctx)
@@ -63,19 +65,22 @@ async def song(ctx):
         (("song", login), sr_options.get_int("SONG_USER_COOLDOWN", 0)),
         (("song", "*"), sr_options.get_int("SONG_GLOBAL_COOLDOWN", 0)),
     ):
+        log_returns.log_cooldown(ctx.author.name, "song")
         return  # stay silent so chat isn't spammed
 
-    # cheap checks first, before the slow yt-dlp lookup
     if que.is_full():
+        log_returns.log_rejected(ctx.author.name, "queue full")
         await reply(ctx, "Queue is full, try again later")
         return
     if not que.user_can_add(ctx):
+        log_returns.log_rejected(ctx.author.name, "per-user limit")
         await reply(ctx, "Song limit per user exceeded")
         return
 
     try:
         request = await link_check.handle_song(ctx)
-    except ValueError:
+    except ValueError as e:
+        log_returns.log_rejected(ctx.author.name, "invalid link", str(e))
         await reply(ctx, "Invalid link")
         return
 
@@ -84,10 +89,10 @@ async def song(ctx):
 
     # re-check: the queue may have changed while the lookup was running
     if not que.add_to_queue(request, ctx):
+        log_returns.log_rejected(ctx.author.name, "queue changed during lookup", request["title"])
         await reply(ctx, "Song limit per user exceeded")
         return
 
-    log_returns.log_song(request["title"], request["user"], request["link"])
     await reply(
         ctx,
         f"Added to queue: {request['title']} | "

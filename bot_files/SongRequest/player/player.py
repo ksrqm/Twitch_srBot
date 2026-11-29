@@ -23,5 +23,5 @@ async def player_loop():
             raise
         except Exception as e:
             # one bad song must not kill the player for the rest of the stream
-            log_returns.log_answer(f"Player error: {e}")
+            log_returns.log_player_error(e)
             await asyncio.sleep(2)

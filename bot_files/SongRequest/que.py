@@ -3,7 +3,7 @@ import itertools
 import threading
 
 from bot_files.SongRequest.options import global_options
-from bot_files.logger import current_time
+from bot_files.logger import log_returns
 from bot_files.SongRequest import playlist_randomizer
 from bot_files.SongRequest.options.options_handling import sr_options
 
@@ -42,11 +42,8 @@ def add_to_queue(song, ctx) -> bool:
             return False
         song["id"] = next(_id_counter)
         song_queue.append(song)
-
-    current_time.log_time(
-        f"Added: {song['title']}, duration: {song['duration']}, "
-        f"user: {song['user']}, link: {song['link']}"
-    )
+        position = len(song_queue)
+    log_returns.log_queue_added(song, position)
     return True
 
 
@@ -74,7 +71,5 @@ def remove_by_id(song_id) -> bool:
         else:
             return False
 
-    current_time.log_time(
-        f"Removed from queue: {removed['title']} | requested by {removed['user']}"
-    )
+    log_returns.log_queue_removed(removed)
     return True

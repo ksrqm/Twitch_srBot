@@ -17,7 +17,7 @@ async def on_ready():
     try:
         playlist_randomizer.setup_local_playlist()
     except Exception as e:
-        log_returns.log_answer(f"Playlist setup failed: {e}")
+        log_returns.log_playlist_failed(e)
 
     _player_task = asyncio.create_task(player.player_loop())
 

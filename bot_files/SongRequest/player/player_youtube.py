@@ -20,7 +20,8 @@ def download_cover(video_id):
             r.raise_for_status()
             dest.write_bytes(r.content)
         return str(dest)
-    except Exception:
+    except Exception as e:
+        log_returns.log_cover_failed(video_id, e)
         return None   # no cover is fine, never break playback
 
 
@@ -45,7 +46,7 @@ async def play(song):
 
     audio_url = await asyncio.to_thread(get_audio_url, song["link"])
 
-    log_returns.log_play_youtube(song["link"], song["title"])
+    log_returns.log_play_youtube(song["link"], song["title"], song.get("user"))
     player_setup.player.play_media(audio_url)
     player_setup.player.set_current_song(
         player_setup.CurrentSong(
@@ -60,10 +61,13 @@ async def play(song):
     await asyncio.sleep(3)
     while True:
         if player_setup.player.skip:
+            log_returns.log_song_end(song["title"], "skipped")
             break
         state = player_setup.player.vlc_player.get_state()
         if state == vlc.State.Ended:
+            log_returns.log_song_end(song["title"], "finished")
             break
         if state == vlc.State.Error:
+            log_returns.log_song_end(song["title"], "vlc error")
             break
         await asyncio.sleep(1)

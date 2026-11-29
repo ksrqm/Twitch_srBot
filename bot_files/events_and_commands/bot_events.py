@@ -16,4 +16,4 @@ async def event_ready():
         try:
             await hook()
         except Exception as e:
-            log_returns.log_answer(f"Startup hook failed: {e}")
+            log_returns.log_hook_failed(e)
