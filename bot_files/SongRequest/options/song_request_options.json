@@ -1,0 +1,17 @@
+{
+  "AUTO_PLAYLIST": false,
+  "OSU_STATE": false,
+  "OSU_SONGS_PATH": "",
+  "LOCAL_PLAYLIST_PATH": "",
+  "VOLUME": 20,
+  "MAX_SONG_LENGTH": 480,
+  "BANNED_WORDS": [
+    "nigga",
+    "nigger",
+    "niggas",
+    "niggers"
+  ],
+  "SONG_USER_COOLDOWN": 15,
+  "SONG_GLOBAL_COOLDOWN": 3,
+  "RASCAL_REPLY_COOLDOWN": 60
+}
