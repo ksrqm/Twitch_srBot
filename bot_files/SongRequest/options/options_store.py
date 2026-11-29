@@ -96,3 +96,9 @@ class JsonOptions:
         if isinstance(value, str):
             value = value.split(",")
         return [str(x).strip() for x in (value or []) if str(x).strip()]
+
+    def ensure_files(self) -> None:
+        """Create the JSON file with defaults if it does not exist yet."""
+        with self._lock:
+            if not self.path.exists():
+                self.save()

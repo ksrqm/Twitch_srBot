@@ -11,6 +11,7 @@ def _register_commands(bot: commands.Bot, module) -> None:
 
 def create_bot() -> commands.Bot:
     # re-read the option files on every start so changes made in the GUI apply
+    global_options.ensure_files()
     global_options.reload()
     from bot_files.SongRequest.options import options_handling
     options_handling.load_options_on_start()
@@ -18,7 +19,7 @@ def create_bot() -> commands.Bot:
     token, channel = global_options.token(), global_options.channel()
 
     if not token or not channel:
-        raise ValueError("Set TWITCH_TOKEN and TWITCH_CHANNEL in global_options.json (or .env)")
+        raise ValueError("Set TWITCH_TOKEN and TWITCH_CHANNEL in global_options.json")
 
     from bot_files.events_and_commands import bot_commands, bot_events
     from bot_files.SongRequest.events_commands import srbot_commands, srbot_events

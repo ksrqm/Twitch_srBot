@@ -22,7 +22,12 @@ DEFAULT_SR_OPTIONS: dict[str, Any] = {
 sr_options = JsonOptions(OPTIONS_PATH, DEFAULT_SR_OPTIONS)
 
 
+def ensure_files() -> None:
+    sr_options.ensure_files()
+
+
 def load_options_on_start() -> bool:
+    sr_options.ensure_files()
     ok = sr_options.load()
     log_returns.log_load_options_on_start(ok)
     return ok
