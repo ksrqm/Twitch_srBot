@@ -1,29 +1,27 @@
-import os
 import random
 
 from pathlib import Path
-from dotenv import load_dotenv
 
-from bot_files.paths import app_dir
-
-load_dotenv(app_dir() / ".env")
-
-osu_state=os.getenv('OSU_STATE')
-AUTO_PLAYLIST=os.getenv("AUTO_PLAYLIST")
+from bot_files.SongRequest.options.options_handling import sr_options
 
 local_playlist = []
+
+
+def auto_playlist_enabled() -> bool:
+    return sr_options.get_bool("AUTO_PLAYLIST")
 
 
 def setup_local_playlist():
     global local_playlist
 
-    if AUTO_PLAYLIST == "FALSE":
+    if not auto_playlist_enabled() or sr_options.get_bool("OSU_STATE"):
         return
 
-    if osu_state == "TRUE":
+    folder = sr_options.get_str("LOCAL_PLAYLIST_PATH")
+    if not folder:
+        print("LOCAL_PLAYLIST_PATH is empty, no local playlist")
         return
-
-    path = Path(os.getenv("PLAYLIST_PATH"))
+    path = Path(folder)
 
     local_playlist = [
         file
@@ -36,13 +34,13 @@ def setup_local_playlist():
 
 
 def get_random_song():
-    if osu_state == "TRUE":
+    if sr_options.get_bool("OSU_STATE"):
         return get_osu_song()
     return random.choice(local_playlist)
 
 
 def get_osu_song():
-    path = Path(os.getenv("PLAYLIST_PATH_OSU"))
+    path = Path(sr_options.get_str("OSU_SONGS_PATH"))
     folders = [
         folder
         for folder in path.iterdir()

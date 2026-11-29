@@ -3,8 +3,8 @@ import threading
 
 from PySide6.QtCore import QObject, Signal
 
-from bot_files.SR.bot_setup import create_bot
-from bot_files.events_and_commands import bot_events
+from bot_files.SongRequest.bot_setup import create_bot
+from bot_files.SongRequest.events_commands import srbot_events
 
 class BotRunner(QObject):
     status = Signal(str)
@@ -42,7 +42,7 @@ class BotRunner(QObject):
     async def _stop(self):
         print("Stopping bot...")
         try:
-            await bot_events.stop_player()
+            await srbot_events.stop_player()
             if self._bot is not None and getattr(self._bot, "_closing", None) is not None:
                 await asyncio.wait_for(self._bot.close(), timeout=3.0)
         except Exception as e:

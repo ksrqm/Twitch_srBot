@@ -1,11 +1,11 @@
-import os
 import re
 import asyncio
 import vlc
 
 from pathlib import Path
 
-from bot_files.SR.player import player_setup
+from bot_files.SongRequest.options.options_handling import sr_options
+from bot_files.SongRequest.player import player_setup
 from bot_files.logger import log_returns
 
 
@@ -18,7 +18,7 @@ def find_osu_background(folder: Path):
     return None
 
 async def play_local(path):
-    if os.getenv("OSU_STATE") == "TRUE":
+    if sr_options.get_bool("OSU_STATE"):
         cover_path = find_osu_background(Path(path).parent)
         name = Path(path).parent.name
         name = re.sub(r"^\d+\s*", "", name)

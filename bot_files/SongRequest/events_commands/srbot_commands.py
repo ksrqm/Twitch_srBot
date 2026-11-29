@@ -1,13 +1,13 @@
-from bot_files.SR import cooldowns, link_check, que
-from bot_files.SR.bot_setup import channel, users_with_perms
-from bot_files.SR.player import player_setup
+from bot_files.SongRequest import cooldowns, link_check, que
+from bot_files.SongRequest.options.options_handling import sr_options
+from bot_files.SongRequest.player import player_setup
 from bot_files.logger import log_returns
 from bot_files.events_and_commands.bot_commands import reply, rascal, is_streamer, has_perms
 from twitchio.ext import commands
 
-SONG_USER_COOLDOWN = 15      # seconds between !song from the same viewer
-SONG_GLOBAL_COOLDOWN = 3     # seconds between !song from anyone
-RASCAL_REPLY_COOLDOWN = 60   # reply to a denied viewer at most once a minute
+
+async def deny(ctx):
+    await rascal(ctx, sr_options.get_int("RASCAL_REPLY_COOLDOWN", 0))
 
 ############################################################################
 ################################ FOR STREAMER ##############################
@@ -16,7 +16,7 @@ RASCAL_REPLY_COOLDOWN = 60   # reply to a denied viewer at most once a minute
 async def volume(ctx):
     if not is_streamer(ctx):
         log_returns.log_volume(True, None, ctx.author.name)
-        await rascal(ctx)
+        await deny(ctx)
         return
 
     args = ctx.message.content.split()
@@ -30,7 +30,7 @@ async def volume(ctx):
         return
 
     vol_arg = max(0, min(100, vol_arg))
-    player_setup.player.set_volume(vol_arg)
+    player_setup.player.set_volume(vol_arg)   # also saved to the options file
     log_returns.log_volume(False, vol_arg, ctx.author.name)
 ############################################################################
 ################################ FOR MODS ##################################
@@ -42,7 +42,7 @@ async def pause(ctx):
         log_returns.log_pause(False, player_setup.player.is_playing(), ctx.author.name)
     else:
         log_returns.log_pause(True, player_setup.player.is_playing(), ctx.author.name)
-        await rascal(ctx)
+        await deny(ctx)
 
 
 @commands.command()
@@ -52,7 +52,7 @@ async def skip(ctx):
         log_returns.log_skip(False, ctx.author.name)
     else:
         log_returns.log_skip(True, ctx.author.name)
-        await rascal(ctx)
+        await deny(ctx)
 ############################################################################
 ############################# FOR EVERYONE #################################
 ############################################################################
@@ -60,8 +60,8 @@ async def skip(ctx):
 async def song(ctx):
     login = ctx.author.name.lower()
     if not cooldowns.allow(
-        (("song", login), SONG_USER_COOLDOWN),
-        (("song", "*"), SONG_GLOBAL_COOLDOWN),
+        (("song", login), sr_options.get_int("SONG_USER_COOLDOWN", 0)),
+        (("song", "*"), sr_options.get_int("SONG_GLOBAL_COOLDOWN", 0)),
     ):
         return  # stay silent so chat isn't spammed
 

@@ -2,7 +2,7 @@ import yt_dlp
 import asyncio
 import vlc
 
-from bot_files.SR.player import player_setup
+from bot_files.SongRequest.player import player_setup
 from bot_files.logger import log_returns
 
 import tempfile

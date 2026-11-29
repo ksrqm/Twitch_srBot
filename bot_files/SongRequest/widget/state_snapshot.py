@@ -1,6 +1,6 @@
 from pathlib import Path
 from typing import Any
-from bot_files.SR.player import player_setup
+from bot_files.SongRequest.player import player_setup
 
 
 def get_now_playing_snapshot() -> dict[str, Any]:
