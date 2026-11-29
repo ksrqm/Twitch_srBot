@@ -5,7 +5,7 @@ out of the JSON file.
 """
 import os
 from bot_files.SongRequest.options import options_handling
-from options.options_store import JsonOptions
+from bot_files.SongRequest.options.options_store import JsonOptions
 from bot_files.paths import app_dir
 
 DEFAULT_GLOBAL_OPTIONS = {

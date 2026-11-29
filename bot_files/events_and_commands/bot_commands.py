@@ -1,4 +1,4 @@
-from options import global_options
+from bot_files.SongRequest.options import global_options
 from bot_files.SongRequest import cooldowns
 from bot_files.logger import log_returns
 
