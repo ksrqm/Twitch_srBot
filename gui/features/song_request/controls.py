@@ -1,7 +1,6 @@
 from bot_files.SongRequest import playlist_randomizer, que
 from bot_files.SongRequest.player import player_setup
 from bot_files.logger import log_returns
-from bot_files.SongRequest import que
 
 NICK = "dashboard"   # shown in the console, like a chatter's name
 
@@ -90,6 +89,11 @@ def queue_items() -> list[dict]:
                 "title": str(song.get("title") or ""),
                 "user": str(song.get("user") or ""),
                 "duration": song.get("duration"),
+                "cover": song.get("cover"),
             }
         )
     return items
+
+
+def remove_from_queue(song_id) -> bool:
+    return que.remove_by_id(song_id)

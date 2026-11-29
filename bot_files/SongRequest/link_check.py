@@ -7,6 +7,7 @@ from urllib.parse import urlparse, parse_qs
 
 from bot_files.SongRequest.options.options_handling import sr_options
 from bot_files.logger import log_returns
+from bot_files.SongRequest.player.player_youtube import download_cover
 
 
 supported_hostnames = {
@@ -105,6 +106,8 @@ async def handle_song(ctx):
         log_returns.log_answer(answer)
         return False
 
+    # thumbnail for the GUI queue (cached on disk, None if it failed)
+    song_info["cover"] = await asyncio.to_thread(download_cover, video_id)
     return song_info
 
 

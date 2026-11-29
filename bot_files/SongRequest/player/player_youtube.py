@@ -41,7 +41,7 @@ def get_audio_url(link):
 async def play(song):
     # yt-dlp is blocking; keep it off the event loop so chat keeps working
     video_id = song["link"].split("v=")[-1]
-    cover = await asyncio.to_thread(download_cover, video_id)
+    cover = song.get("cover") or await asyncio.to_thread(download_cover, video_id)
 
     audio_url = await asyncio.to_thread(get_audio_url, song["link"])
 
