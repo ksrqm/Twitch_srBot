@@ -1,6 +1,6 @@
 from twitchio.ext import commands
 
-from options import global_options
+from bot_files.SongRequest.options import global_options
 
 
 def _register_commands(bot: commands.Bot, module) -> None:

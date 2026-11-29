@@ -1,7 +1,7 @@
 from typing import Any
 
 from bot_files.logger import log_returns
-from options.options_store import JsonOptions
+from bot_files.SongRequest.options.options_store import JsonOptions
 from bot_files.paths import app_dir
 
 OPTIONS_PATH = app_dir() / "bot_files" / "SongRequest" / "options" / "song_request_options.json"
