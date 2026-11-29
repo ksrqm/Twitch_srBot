@@ -1,28 +1,23 @@
-import os
-
-from dotenv import load_dotenv
-
-from bot_files.SR import playlist_randomizer
+from bot_files.SongRequest.options import global_options
 from bot_files.logger import current_time
+from bot_files.SongRequest import playlist_randomizer
+from bot_files.SongRequest.options.options_handling import sr_options
 
-from bot_files.paths import app_dir
-
-load_dotenv(app_dir() / ".env")
 song_queue = []
-songs_per_user = 1
-MAX_QUEUE_SIZE = 20
 
 
 def is_full():
-    return len(song_queue) >= MAX_QUEUE_SIZE
+    max_size = sr_options.get_int("MAX_QUEUE_SIZE", lo=1)
+    return len(song_queue) >= max_size
 
 
 def user_can_add(ctx):
     name = ctx.author.name.lower()
-    if name == (os.getenv("TWITCH_CHANNEL") or "").strip().lower():
+    if name == global_options.channel():
         return True
     user_songs = sum(1 for queued in song_queue if queued["login"] == name)
-    return user_songs < songs_per_user
+    per_user_limit = sr_options.get_int("SONGS_PER_USER", lo=1)
+    return user_songs < per_user_limit
 
 
 def add_to_queue(song, ctx):
@@ -40,9 +35,10 @@ def add_to_queue(song, ctx):
 def get_next_song():
     if song_queue:
         return song_queue.pop(0)
-    elif playlist_randomizer.AUTO_PLAYLIST == "TRUE":
+    elif playlist_randomizer.auto_playlist_enabled():
         return playlist_randomizer.get_random_song()
     return None
+
 
 def get_queue():
     return song_queue.copy()

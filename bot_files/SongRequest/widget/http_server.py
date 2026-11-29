@@ -5,8 +5,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
-from bot_files.SR.player import player_setup
-from bot_files.SR.widget.state_snapshot import get_now_playing_snapshot
+from bot_files.SongRequest.player import player_setup
+from bot_files.SongRequest.widget.state_snapshot import get_now_playing_snapshot
 from bot_files.paths import resource_path
 
 
