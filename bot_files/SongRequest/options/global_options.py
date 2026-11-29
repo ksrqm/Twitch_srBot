@@ -21,7 +21,7 @@ def reload() -> bool:
 
 
 def token() -> str:
-    return options.get_str("TWITCH_TOKEN")
+    return "oauth:"+options.get_str("TWITCH_TOKEN")
 
 
 def channel() -> str:
