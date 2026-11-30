@@ -10,10 +10,6 @@ from bot_files.SongRequest.widget.state_snapshot import get_now_playing_snapshot
 from bot_files.paths import resource_path
 
 
-def _project_root() -> Path:
-    return resource_path("bot_files", "SR", "widget", "index.html")
-
-
 class NowPlayingOverlayServer:
     def __init__(self, host: str = "127.0.0.1", port: int = 8765):
         self.host = host

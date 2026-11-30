@@ -170,3 +170,10 @@ def log_export(path, lines):
 
 def log_export_failed(exc):
     _error(_gui, "Console export failed", exc)
+
+
+########################################################################################
+# HHTP
+########################################################################################
+def log_overlay_failed(exc):
+    _bot.warning("Overlay server not started (port busy?): %s", exc)
