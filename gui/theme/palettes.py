@@ -60,33 +60,11 @@ SAKURA = {
     "secondary_hover": "#44323E",
 }
 
-SAKURA_PINK = {
-    **DEFAULT_DARK,
-    "bg": "#FFF5F9",
-    "surface": "#FFE8F1",
-    "surface_dark": "#FAD8E6",
-    "hover": "#FFD6E7",
-    "selected": "#FFC2DA",
-    "accent": "#E84A96",
-    "accent_hover": "#CC357E",
-    "text": "#361827",
-    "text_muted": "#7D4E65",
-    "border": "#F2BFD4",
-    "online": "#1F9D55",
-    "offline": "#9E788B",
-    "danger": "#D62839",
-    "danger_hover": "#AD1D2B",
-    "online_hover": "#177E43",
-    "warning": "#D98A1C",
-    "secondary_hover": "#F5B5CF",
-}
-
 DEFAULT_PRESET = "Midnight"
 
 PRESETS = {
     "Midnight": MIDNIGHT,
     "Sakura": SAKURA,
-    "Sakura Pink": SAKURA_PINK,
     "Graphite": GRAPHITE,
     "Discord Dark": DEFAULT_DARK,
 }
