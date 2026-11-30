@@ -6,7 +6,10 @@
 
 A Twitch bot with a desktop GUI. Viewers request YouTube songs from chat with `!song <link>`, and the bot plays them through VLC on your PC. When the queue is empty it can fall back to a random song from your osu! library or an MP3 folder.
 
-![screenshot](resources/dc_vanitas.png)|![screenshot](resources/dc_xizumichi.png)
+<p align="center">
+  <img src="resources/dc_vanitas.png" width="48%">
+  <img src="resources/dc_xizumichi.png" width="48%">
+</p>
 
 ## Features
  

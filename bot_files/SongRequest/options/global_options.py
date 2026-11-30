@@ -21,7 +21,14 @@ def reload() -> bool:
 
 
 def token() -> str:
-    return "oauth:"+options.get_str("TWITCH_TOKEN")
+    """Bare token, no 'oauth:' prefix."""
+    raw = options.get_str("TWITCH_TOKEN").strip()
+    return raw[6:] if raw.lower().startswith("oauth:") else raw
+
+
+def irc_token() -> str:
+    t = token()
+    return f"oauth:{t}" if t else ""
 
 
 def channel() -> str:

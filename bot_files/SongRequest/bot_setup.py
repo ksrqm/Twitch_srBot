@@ -27,15 +27,19 @@ def create_bot() -> commands.Bot:
     token, channel = global_options.token(), global_options.channel()
 
     if not token or not channel:
-        raise ValueError("Set TWITCH_TOKEN and TWITCH_CHANNEL in global_options.json")
+        raise ValueError("Set your Twitch token and channel in Settings")
 
     add_secret(token)
-    server = ensure_overlay_server_started()
-    log_returns.log_overlay_started(server.host, server.port)
+    try:
+        server = ensure_overlay_server_started()
+        log_returns.log_overlay_started(server.host, server.port)
+    except OSError as e:
+        log_returns.log_overlay_failed(e)  # bot still works, only the widget doesn't
+
     bot_events.add_ready_hook(srbot_events.on_ready)
 
     bot = commands.Bot(
-        token=token,
+        token=global_options.irc_token(),
         prefix="!",
         initial_channels=[channel],
     )
