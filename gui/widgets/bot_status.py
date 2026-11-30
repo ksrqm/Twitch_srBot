@@ -2,6 +2,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QWidget
 
 from gui.core.bot_runner import BotRunner
+from gui.theme.animations import fade_in
 from gui.theme.utils import set_props
 
 # status -> (label, dot state, button text, button role, button enabled)
@@ -69,3 +70,28 @@ class BotToggleButton(QPushButton):
         self.setText(view[2])
         self.setEnabled(view[4])
         set_props(self, role=view[3])
+
+
+
+class BotErrorLabel(QLabel):
+    """Why the bot could not start. Hidden until there is something to say."""
+
+    def __init__(self, runner: BotRunner, parent=None):
+        super().__init__(parent)
+        self.setObjectName("ErrorText")
+        self.setWordWrap(True)
+        self.setTextFormat(Qt.PlainText)   # may contain text from exceptions
+        self.setVisible(False)
+
+        runner.error.connect(self.set_error)         # bound methods: run on the GUI thread
+        runner.status.connect(self._on_status)
+
+    def set_error(self, text: str):
+        self.setText(text)
+        self.setVisible(bool(text))
+        if text:
+            fade_in(self)
+
+    def _on_status(self, status: str):
+        if status in ("connecting", "online"):
+            self.set_error("")

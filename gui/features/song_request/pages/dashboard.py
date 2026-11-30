@@ -14,7 +14,7 @@ from gui.theme.animations import fade_in
 from gui.context import AppContext
 from gui.features.song_request import controls
 from gui.theme.utils import set_props
-from gui.widgets.bot_status import BotToggleButton, StatusBadge
+from gui.widgets.bot_status import BotErrorLabel, BotToggleButton, StatusBadge
 
 REFRESH_MS = 500        # how often the page re-reads volume / pause / next song
 NEXT_MAX_CHARS = 42
@@ -114,6 +114,7 @@ class DashboardPage(QWidget):
         layout.addWidget(StatusBadge(ctx.runner))
         layout.addWidget(hint)
         layout.addWidget(button, alignment=Qt.AlignLeft)
+        layout.addWidget(BotErrorLabel(ctx.runner))
         return card
 
     def _build_current_card(self) -> QFrame:

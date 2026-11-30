@@ -17,6 +17,13 @@ def add_secret(value: str) -> None:
         _secrets.add(value)
 
 
+def redact(text: str) -> str:
+    """Replace known secrets with *** (for text shown in the GUI)."""
+    for secret in _secrets:
+        text = text.replace(secret, "***")
+    return text
+
+
 class _StdoutHandler(logging.Handler):
     """Writes to whatever sys.stdout is *right now* (the GUI swaps it at runtime)."""
     def emit(self, record):
