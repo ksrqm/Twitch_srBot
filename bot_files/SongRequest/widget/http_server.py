@@ -8,12 +8,12 @@ from urllib.parse import urlparse
 from bot_files.SongRequest.player import player_setup
 from bot_files.SongRequest.widget.state_snapshot import get_now_playing_snapshot
 from bot_files.paths import resource_path
-
+from bot_files.SongRequest.options.options_handling import load_http_port
 
 class NowPlayingOverlayServer:
-    def __init__(self, host: str = "127.0.0.1", port: int = 8765):
+    def __init__(self, host: str = "127.0.0.1", port: int | None = None):
         self.host = host
-        self.port = port
+        self.port = load_http_port() if port is None else port
         self._httpd: ThreadingHTTPServer | None = None
         self._thread: threading.Thread | None = None
 
@@ -97,7 +97,7 @@ _overlay_server_instance: NowPlayingOverlayServer | None = None
 
 def ensure_overlay_server_started(
     host: str = "127.0.0.1",
-    port: int = 8765,
+    port: int = load_http_port(),
 ) -> NowPlayingOverlayServer:
     global _overlay_server_instance
 

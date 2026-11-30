@@ -19,6 +19,7 @@ DEFAULT_SR_OPTIONS: dict[str, Any] = {
     "SONG_USER_COOLDOWN": 15,
     "SONG_GLOBAL_COOLDOWN": 3,
     "RASCAL_REPLY_COOLDOWN": 60,
+    "HTTP_PORT": 8765
 }
 
 sr_options = JsonOptions(OPTIONS_PATH, DEFAULT_SR_OPTIONS)
@@ -33,3 +34,17 @@ def load_options_on_start() -> bool:
     ok = sr_options.load()
     log_returns.log_load_options_on_start(ok)
     return ok
+
+def load_http_port() -> int:
+    default_port = int(DEFAULT_SR_OPTIONS["HTTP_PORT"])
+    sr_options.ensure_files()
+    ok = sr_options.load()
+
+    raw_port = sr_options.get("HTTP_PORT", default_port) if ok else default_port
+    try:
+        port = int(raw_port)
+    except (TypeError, ValueError):
+        port = default_port
+
+    log_returns.log_http_port(port)
+    return port

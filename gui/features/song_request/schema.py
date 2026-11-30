@@ -26,6 +26,7 @@ SR_FIELDS: tuple[OptionFieldSpec, ...] = (
     _sr("SONG_USER_COOLDOWN", "User cooldown (s)", "int", min_val=0, max_val=86400, group="Chat & limits"),
     _sr("SONG_GLOBAL_COOLDOWN", "Global cooldown (s)", "int", min_val=0, max_val=86400, group="Chat & limits"),
     _sr("RASCAL_REPLY_COOLDOWN", "Rascal reply cooldown (s)", "int", min_val=0, max_val=86400, group="Chat & limits"),
+    _sr("HTTP_PORT", "HTTP port", "int", min_val=0, max_val=65535, group = "Port")
 )
 
 

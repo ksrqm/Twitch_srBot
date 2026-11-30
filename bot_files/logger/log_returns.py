@@ -177,3 +177,6 @@ def log_export_failed(exc):
 ########################################################################################
 def log_overlay_failed(exc):
     _bot.warning("Overlay server not started (port busy?): %s", exc)
+
+def log_http_port(port):
+    _bot.info("Succesfuly connected to port: %s", port)
