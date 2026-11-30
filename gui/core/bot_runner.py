@@ -1,15 +1,33 @@
 import asyncio
+import socket
 import threading
 
+import aiohttp
 from PySide6.QtCore import QObject, Signal
+from twitchio.errors import AuthenticationError
 
 from bot_files.SongRequest.bot_setup import create_bot
 from bot_files.SongRequest.events_commands import srbot_events
 from bot_files.logger import log_returns
+from bot_files.logger.setup import redact
 from bot_files import updater
+
+def describe_start_error(exc: BaseException) -> str:
+    """Short reason for the user, shown under the Start button (details stay in the console)."""
+    text = str(exc)
+    if isinstance(exc, ValueError):   # our own messages, e.g. missing token / channel
+        return redact(text) or "Invalid settings."
+    lowered = text.lower()
+    if isinstance(exc, AuthenticationError) or "authentication" in lowered or "unauthorized" in lowered:
+        return "Twitch rejected the token. Check it in Settings → Secrets."
+    if isinstance(exc, (aiohttp.ClientError, ConnectionError, socket.gaierror, TimeoutError)):
+        return "Can't reach Twitch. Check your internet connection."
+    return redact(f"{type(exc).__name__}: {text}")[:200]
+
 
 class BotRunner(QObject):
     status = Signal(str)
+    error = Signal(str)   # reason the bot failed to start / stopped; "" clears it
 
     def __init__(self):
         super().__init__()
@@ -22,6 +40,7 @@ class BotRunner(QObject):
         if self._thread is not None and self._thread.is_alive():
             return
 
+        self.error.emit("")
         self.status.emit("connecting")
         self._thread = threading.Thread(target=self._run, daemon=True)
         self._thread.start()
@@ -70,6 +89,7 @@ class BotRunner(QObject):
             pass
         except Exception as e:
             log_returns.log_bot_stopped(e)
+            self.error.emit(describe_start_error(e))
         finally:
             try:
                 self._drain(loop)

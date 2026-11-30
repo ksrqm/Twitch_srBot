@@ -56,6 +56,10 @@ def build_qss(p: dict[str, str]) -> str:
         font-weight: 600;
     }}
 
+    QLabel#ErrorText {{
+        color: {p['danger']};
+    }}
+
     #SidebarPinned {{
         border-top: 1px solid {p['border']};
     }}
