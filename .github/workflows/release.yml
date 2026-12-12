@@ -1,0 +1,42 @@
+name: Release
+
+# Push a tag like v0.2.0 (it must match bot_files/version.py) to build and publish the installer.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: resources/requirements.txt
+
+      - name: Tag must match bot_files/version.py
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path bot_files\version.py -Pattern '__version__\s*=\s*"([^"]+)"').Matches[0].Groups[1].Value
+          if ("v$v" -ne "${{ github.ref_name }}") { throw "Tag ${{ github.ref_name }} does not match version $v" }
+
+      - run: pip install -r resources/requirements.txt
+
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Build
+        shell: pwsh
+        run: ./packaging/build.ps1
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/SrBot-Setup-*.exe
+            dist/SrBot-Setup-*.exe.sha256

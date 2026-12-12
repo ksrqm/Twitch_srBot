@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
 from gui.theme.animations import fade_in
 from gui.core.bot_runner import BotRunner
 from gui.core.console_stream import LogEmitter, StreamToSignal
+from gui.core.update_service import get_service
 from gui.context import AppContext
 from gui.registry import FEATURES, SETTINGS
 from gui.widgets.smooth_scroll import SmoothScrollArea
@@ -69,6 +70,7 @@ class MainWindow(QMainWindow):
                     first_key = page.key
 
         self.ctx.go_back = self._go_back
+        get_service().quit_requested.connect(self._on_quit_requested)
         self.sidebar.page_selected.connect(self._on_page_selected)
         if first_key is not None:
             self.sidebar.select_page(first_key)
@@ -85,6 +87,9 @@ class MainWindow(QMainWindow):
             self._previous_key, self._current_key = self._current_key, key
         self.stack.setCurrentIndex(self._page_indices[key])
         fade_in(self.stack.currentWidget(), 160)
+
+    def _on_quit_requested(self):
+        self.close()   # closeEvent stops the bot cleanly
 
     def closeEvent(self, event):
         sys.stdout = self._orig_stdout
