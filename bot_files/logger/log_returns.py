@@ -32,6 +32,12 @@ def log_ytdlp_outdated(installed, latest):
 def log_ytdlp_updated(version):
     _update.info("yt-dlp updated to %s. Restart the app to use it", version)
 
+def log_ytdlp_install_failed(exc):
+    _error(_update, "yt-dlp update failed", exc)
+
+def log_update_note(text):
+    _update.info("%s", text)
+
 def log_ytdlp_check_failed(exc):
     _update.debug("yt-dlp update check failed: %s: %s", type(exc).__name__, exc)   # file only
 
