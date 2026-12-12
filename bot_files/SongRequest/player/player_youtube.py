@@ -26,9 +26,14 @@ def download_cover(video_id):
 
 
 
+START_TIMEOUT = 7   # seconds VLC gets to start a stream before the attempt counts as failed
+MAX_ATTEMPTS = 2     # a fresh stream URL is fetched for each attempt
+
+
 def get_audio_url(link):
     options = {
-        "format": "bestaudio",
+        # plain https streams first: VLC is the least reliable with manifests (HLS/DASH)
+        "format": "bestaudio[protocol^=http]/bestaudio/best",
         "quiet": True,
         "no_warnings": True,
         "noplaylist": True,
@@ -36,15 +41,17 @@ def get_audio_url(link):
     with yt_dlp.YoutubeDL(options) as ydl:
         info = ydl.extract_info(link, download=False)
 
-    return info["url"]
+    stream = f"{info.get('format_id')} {info.get('ext')} {info.get('protocol')}"
+    return info["url"], stream
 
 
-async def play(song):
-    # yt-dlp is blocking; keep it off the event loop so chat keeps working
-    video_id = song["link"].split("v=")[-1]
-    cover = song.get("cover") or await asyncio.to_thread(download_cover, video_id)
+async def _play_once(song, cover):
+    """One playback attempt. Returns "finished", "skipped", "vlc error" or "failed to start (...)".
 
-    audio_url = await asyncio.to_thread(get_audio_url, song["link"])
+    VLC reports `Ended` both for a song that finished and for a stream it could not
+    open (expired / rejected URL). The difference: a real song reaches `Playing` first.
+    """
+    audio_url, stream = await asyncio.to_thread(get_audio_url, song["link"])
 
     log_returns.log_play_youtube(song["link"], song["title"], song.get("user"))
     player_setup.player.play_media(audio_url)
@@ -58,16 +65,36 @@ async def play(song):
         )
     )
 
-    await asyncio.sleep(3)
+    await asyncio.sleep(1)   # the state may still be the previous song's right after play()
+    started = False
+    waited = 1.0
     while True:
         if player_setup.player.skip:
-            log_returns.log_song_end(song["title"], "skipped")
-            break
+            return "skipped"
         state = player_setup.player.vlc_player.get_state()
-        if state == vlc.State.Ended:
-            log_returns.log_song_end(song["title"], "finished")
+        if state in (vlc.State.Playing, vlc.State.Paused):
+            started = True
+        elif state in (vlc.State.Ended, vlc.State.Error):
+            if started:
+                return "finished" if state == vlc.State.Ended else "vlc error"
+            return f"failed to start (VLC state {state}, stream: {stream})"
+        elif not started and waited >= START_TIMEOUT:
+            return f"failed to start (no playback after {START_TIMEOUT}s, stream: {stream})"
+        await asyncio.sleep(0.5)
+        waited += 0.5
+
+
+async def play(song):
+    # yt-dlp is blocking; keep it off the event loop so chat keeps working
+    video_id = song["link"].split("v=")[-1]
+    cover = song.get("cover") or await asyncio.to_thread(download_cover, video_id)
+
+    result = ""
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        result = await _play_once(song, cover)
+        if not result.startswith("failed to start"):
             break
-        if state == vlc.State.Error:
-            log_returns.log_song_end(song["title"], "vlc error")
-            break
-        await asyncio.sleep(1)
+        player_setup.player.vlc_player.stop()
+        if attempt < MAX_ATTEMPTS:
+            log_returns.log_play_retry(song["title"], attempt, result)
+    log_returns.log_song_end(song["title"], result)

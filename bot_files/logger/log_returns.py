@@ -129,9 +129,12 @@ def log_play_youtube(link, title, user=None):
 def log_play_local(path):
     _player.info("▶ Local: %s", path)
 
-def log_song_end(title, reason):                   # "finished" | "skipped" | "vlc error"
-    level = _player.error if reason == "vlc error" else _player.info
+def log_song_end(title, reason):                   # "finished" | "skipped" | "vlc error" | "failed to start ..."
+    level = _player.error if reason == "vlc error" or reason.startswith("failed") else _player.info
     level("■ %s (%s)", title, reason)
+
+def log_play_retry(title, attempt, reason):
+    _player.warning("Playback of %s did not start (attempt %s): %s", title, attempt, reason)
 
 def log_player_error(exc):
     _error(_player, "Player error", exc)
