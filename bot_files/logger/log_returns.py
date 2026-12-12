@@ -35,6 +35,9 @@ def log_ytdlp_updated(version):
 def log_ytdlp_install_failed(exc):
     _error(_update, "yt-dlp update failed", exc)
 
+def log_app_update_failed(exc):
+    _error(_update, "App update failed", exc)
+
 def log_update_note(text):
     _update.info("%s", text)
 

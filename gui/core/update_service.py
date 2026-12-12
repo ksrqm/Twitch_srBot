@@ -2,7 +2,7 @@ import threading
 
 from PySide6.QtCore import QObject, Signal
 
-from bot_files import updater, ytdlp_loader
+from bot_files import app_update, updater, ytdlp_loader
 from bot_files.logger import log_returns
 from gui.core.gui_options import gui_options
 
@@ -10,7 +10,8 @@ from gui.core.gui_options import gui_options
 class UpdateService(QObject):
     """Runs version checks (and the yt-dlp install) in a thread; pages just listen."""
 
-    changed = Signal()   # rows / busy / message changed
+    changed = Signal()          # rows / busy / message changed
+    quit_requested = Signal()   # an installer was started: close the app
 
     def __init__(self):
         super().__init__()
@@ -18,6 +19,7 @@ class UpdateService(QObject):
         self.busy = False
         self.message = ""
         self._release: dict | None = None
+        self._app_release: app_update.AppRelease | None = None
         self._lock = threading.Lock()
 
     def check(self, auto_install: bool = False) -> None:
@@ -31,6 +33,11 @@ class UpdateService(QObject):
         if self._release is None or not self._start("Installing yt-dlp..."):
             return
         threading.Thread(target=self._install_work, daemon=True, name="ytdlp-install").start()
+
+    def install_app(self) -> None:
+        if self._app_release is None or not app_update.can_self_update() or not self._start("Downloading update..."):
+            return
+        threading.Thread(target=self._install_app_work, daemon=True, name="app-update").start()
 
     # ---------- internals ----------
     def _start(self, message: str) -> bool:
@@ -48,7 +55,7 @@ class UpdateService(QObject):
         self.changed.emit()
 
     def _refresh_rows(self) -> None:
-        self.rows, self._release = updater.collect_status()
+        self.rows, self._release, self._app_release = updater.collect_status()
 
     def _check_work(self, auto_install: bool) -> None:
         try:
@@ -82,7 +89,21 @@ class UpdateService(QObject):
             self._finish(self._summary())
         return True
 
+    def _install_app_work(self) -> None:
+        try:
+            installer = app_update.download_installer(self._app_release)
+            app_update.launch_installer(installer)
+        except Exception as exc:
+            log_returns.log_app_update_failed(exc)
+            self._finish(f"App update failed: {type(exc).__name__}: {exc}"[:200])
+            return
+        self._finish("Installing the update, the app restarts...")
+        self.quit_requested.emit()
+
     def _summary(self) -> str:
+        for row in self.rows:
+            if row.name == "Song Request Bot" and row.state == "update":
+                return f"Version {row.latest} of the app is available"
         for row in self.rows:
             if row.name == "yt-dlp" and row.state == "staged":
                 return f"yt-dlp {row.latest} installed. Restart the app to use it"

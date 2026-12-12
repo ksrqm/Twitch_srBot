@@ -16,7 +16,7 @@ from urllib.parse import urlparse
 
 import requests
 
-from bot_files import ytdlp_loader
+from bot_files import app_update, ytdlp_loader
 from bot_files.logger import log_returns
 from bot_files.version import __version__ as APP_VERSION
 
@@ -83,12 +83,26 @@ def _vlc_version() -> str:
         return "not found"
 
 
-def collect_status() -> tuple[list[Component], dict | None]:
-    """Compare installed and latest versions. Also returns the yt-dlp PyPI data when an
-    update is available, to pass to install_ytdlp()."""
-    rows = [Component("Song Request Bot", APP_VERSION, state="managed",
-                      note="App updates: not available yet"),
-            Component("VLC", _vlc_version(), state="managed", note="Ships with the app")]
+def collect_status() -> tuple[list[Component], dict | None, app_update.AppRelease | None]:
+    """Compare installed and latest versions. Also returns what is needed to install an
+    update: the yt-dlp PyPI data and the app release (each None when up to date)."""
+    app = Component("Song Request Bot", APP_VERSION, state="unknown")
+    app_release = None
+    try:
+        found = app_update.latest_release()
+        if found:
+            app.latest = found.version
+            if _parse(found.version) > _parse(APP_VERSION):
+                app.state, app_release = "update", found
+                app.note = "" if app_update.can_self_update() else "Download the new version from GitHub"
+            else:
+                app.state = "ok"
+        else:
+            app.note = "No release found"
+    except Exception as exc:          # offline, rate limited...
+        log_returns.log_ytdlp_check_failed(exc)
+        app.note = "Could not check (offline?)"
+    rows = [app, Component("VLC", _vlc_version(), state="managed", note="Ships with the app")]
     release = None
 
     ytdlp = Component("yt-dlp", installed_ytdlp() or "?")
@@ -116,7 +130,7 @@ def collect_status() -> tuple[list[Component], dict | None]:
         except Exception:
             pass
         rows.append(comp)
-    return rows, release
+    return rows, release, app_release
 
 
 # ---------- installing yt-dlp ----------

@@ -5,6 +5,9 @@ import sys
 from bot_files import ytdlp_loader
 ytdlp_loader.activate()
 
+from bot_files import vlc_setup
+vlc_setup.setup()   # use the VLC shipped with the app, if any (before `import vlc`)
+
 from PySide6.QtWidgets import QApplication
 
 from gui.app import MainWindow
