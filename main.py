@@ -1,4 +1,8 @@
 import asyncio
+
+from bot_files import ytdlp_loader
+ytdlp_loader.activate()   # before anything imports yt_dlp
+
 from bot_files.SongRequest.bot_setup import create_bot
 
 async def main():

@@ -10,7 +10,6 @@ from bot_files.SongRequest.bot_setup import create_bot
 from bot_files.SongRequest.events_commands import srbot_events
 from bot_files.logger import log_returns
 from bot_files.logger.setup import redact
-from bot_files import updater
 
 def describe_start_error(exc: BaseException) -> str:
     """Short reason for the user, shown under the Start button (details stay in the console)."""
@@ -45,7 +44,6 @@ class BotRunner(QObject):
         self._thread = threading.Thread(target=self._run, daemon=True)
         self._thread.start()
         log_returns.log_bot_starting()
-        updater.check_in_background()
 
     def stop(self):
         loop = self._loop
