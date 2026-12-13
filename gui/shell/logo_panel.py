@@ -20,7 +20,7 @@ class LogoPanel(QFrame):
         icon_label.setFixedSize(44, 44)
         icon_label.setAlignment(Qt.AlignCenter)
 
-        icon_path = resource_path("resources", "Icons", "PNG", "SRBOT ICON 128x128.png")
+        icon_path = resource_path("resources", "Icons", "PNG", "Wabbitio ICON 128x128.png")
         pixmap = QPixmap(str(icon_path))
 
         if pixmap.isNull():
