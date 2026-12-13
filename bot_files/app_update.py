@@ -1,6 +1,6 @@
 """Updating the app itself from GitHub Releases (Windows installer build only).
 
-A release has two assets: SrBot-Setup-<version>.exe and SrBot-Setup-<version>.exe.sha256.
+A release has two assets: Wabbitio-Setup-<version>.exe and Wabbitio-Setup-<version>.exe.sha256.
 The installer is downloaded, checked against the checksum and started silently; the app
 then closes so the installer can replace its files, and starts the new version.
 Note: the checksum comes from the same release, so it protects against corrupted or
@@ -20,7 +20,7 @@ from bot_files.paths import user_data_dir
 
 REPO = "ksrqm/Twitch_srBot"
 LATEST_URL = f"https://api.github.com/repos/{REPO}/releases/latest"
-INSTALLER_NAME = re.compile(r"^SrBot-Setup-(\d+(?:\.\d+)*)\.exe$")
+INSTALLER_NAME = re.compile(r"^Wabbitio-Setup-(\d+(?:\.\d+)*)\.exe$")
 MAX_INSTALLER_BYTES = 500 * 1024 * 1024
 INSTALLER_ARGS = ["/SILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CLOSEAPPLICATIONS"]
 
@@ -60,7 +60,7 @@ def download_installer(release: AppRelease) -> Path:
     """Download into the user data folder and verify the checksum. Raises on any problem."""
     folder = user_data_dir() / "updates"
     folder.mkdir(parents=True, exist_ok=True)
-    for old in folder.glob("SrBot-Setup-*"):      # leftovers of earlier updates
+    for old in folder.glob("Wabbitio-Setup-*"):      # leftovers of earlier updates
         old.unlink(missing_ok=True)
 
     r = requests.get(release.sha256_url, timeout=10)
@@ -70,7 +70,7 @@ def download_installer(release: AppRelease) -> Path:
         raise ValueError("bad checksum file")
     expected = match.group(1).lower()
 
-    dest = folder / f"SrBot-Setup-{release.version}.exe"
+    dest = folder / f"Wabbitio-Setup-{release.version}.exe"
     part = dest.with_name(dest.name + ".part")
     digest, size = hashlib.sha256(), 0
     with requests.get(release.installer_url, stream=True, timeout=(5, 60)) as resp:

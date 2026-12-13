@@ -18,7 +18,7 @@ import requests
 
 from bot_files import app_update, ytdlp_loader
 from bot_files.logger import log_returns
-from bot_files.version import __version__ as APP_VERSION
+from bot_files.version import APP_NAME, __version__ as APP_VERSION
 
 PYPI_URL = "https://pypi.org/pypi/{}/json"
 ALLOWED_DOWNLOAD_HOST = "files.pythonhosted.org"
@@ -86,7 +86,7 @@ def _vlc_version() -> str:
 def collect_status() -> tuple[list[Component], dict | None, app_update.AppRelease | None]:
     """Compare installed and latest versions. Also returns what is needed to install an
     update: the yt-dlp PyPI data and the app release (each None when up to date)."""
-    app = Component("Song Request Bot", APP_VERSION, state="unknown")
+    app = Component(APP_NAME, APP_VERSION, state="unknown")
     app_release = None
     try:
         found = app_update.latest_release()

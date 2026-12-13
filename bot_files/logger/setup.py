@@ -100,7 +100,7 @@ def _configure() -> None:
             log_dir = app_dir() / "logs"
             log_dir.mkdir(exist_ok=True)
             file_handler = RotatingFileHandler(
-                log_dir / "srbot.log", maxBytes=1_000_000, backupCount=3, encoding="utf-8"
+                log_dir / "wabbitio.log", maxBytes=1_000_000, backupCount=3, encoding="utf-8"
             )
             file_handler.setLevel(logging.DEBUG)
             file_handler.setFormatter(_Formatter(

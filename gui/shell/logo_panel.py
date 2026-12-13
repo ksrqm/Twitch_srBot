@@ -24,7 +24,7 @@ class LogoPanel(QFrame):
         pixmap = QPixmap(str(icon_path))
 
         if pixmap.isNull():
-            icon_label.setText("SR")
+            icon_label.setText("W")
         else:
             scaled = pixmap.scaled(
                 44,
@@ -41,7 +41,7 @@ class LogoPanel(QFrame):
         title_label = QLabel("Wabbitio")
         title_label.setObjectName("LogoTitle")
 
-        subtitle_label = QLabel("Multi Function\nTwitch Bot")
+        subtitle_label = QLabel("Multi Function\nStream Bot")
         subtitle_label.setObjectName("Muted")
 
         text_col.addWidget(title_label)

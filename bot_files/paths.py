@@ -19,5 +19,5 @@ def user_data_dir() -> Path:
     if override:
         return Path(override)
     if sys.platform == "win32":
-        return Path(os.getenv("APPDATA") or Path.home() / "AppData" / "Roaming") / "SrBot"
-    return Path.home() / ".local" / "share" / "SrBot"
+        return Path(os.getenv("APPDATA") or Path.home() / "AppData" / "Roaming") / "Wabbitio"
+    return Path.home() / ".local" / "share" / "Wabbitio"

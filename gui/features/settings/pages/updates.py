@@ -1,6 +1,7 @@
 from PySide6.QtWidgets import QMessageBox, QCheckBox, QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from bot_files import app_update, ytdlp_loader
+from bot_files.version import APP_NAME
 from gui.context import AppContext
 from gui.core.gui_options import gui_options
 from gui.core.update_service import get_service
@@ -107,7 +108,7 @@ class UpdatesPage(QWidget):
                     label.setObjectName("ErrorText" if comp.state == "major" else "")
                 self.grid.addWidget(label, row, col)
             ytdlp_update |= comp.name == "yt-dlp" and comp.state == "update"
-            app_update_ready |= comp.name == "Song Request Bot" and comp.state == "update"
+            app_update_ready |= comp.name == APP_NAME and comp.state == "update"
 
         busy = self.service.busy
         self.check_btn.setEnabled(not busy)

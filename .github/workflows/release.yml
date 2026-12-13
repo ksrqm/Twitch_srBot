@@ -38,5 +38,5 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           files: |
-            dist/SrBot-Setup-*.exe
-            dist/SrBot-Setup-*.exe.sha256
+            dist/Wabbitio-Setup-*.exe
+            dist/Wabbitio-Setup-*.exe.sha256

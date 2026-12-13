@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="resources/Icons/PNG/SRBOT%20ICON%20256x256.png" alt="SR Bot logo" width="160">
+  <img src="resources/Icons/PNG/SRBOT%20ICON%20256x256.png" alt="Wabbitio logo" width="160">
 </p>
 
 <h1 align="center">Wabbitio</h1>
@@ -137,7 +137,7 @@ Notes:
 
 - **Clear** empties the console view, so export before clearing.
 - Export saves what is currently shown in the console (the most recent 5000 lines).
-- A longer history is kept in the `logs` folder next to the app (`srbot.log`, rotated automatically).
+- A longer history is kept in the `logs` folder next to the app (`wabbitio.log`, rotated automatically).
 - Your Twitch token is hidden in log lines, but still look through the file before posting it publicly.
 
 ## Troubleshooting

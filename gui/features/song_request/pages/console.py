@@ -59,7 +59,7 @@ class ConsolePage(QWidget):
             self._show_note("Nothing to export")
             return
 
-        default = app_dir() / f"srbot_console_{datetime.now():%Y-%m-%d_%H-%M-%S}.log"
+        default = app_dir() / f"wabbitio_console_{datetime.now():%Y-%m-%d_%H-%M-%S}.log"
         path, _ = QFileDialog.getSaveFileName(
             self, "Export console", str(default), "Log files (*.log *.txt);;All files (*)"
         )

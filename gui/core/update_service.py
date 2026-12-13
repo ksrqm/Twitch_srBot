@@ -3,6 +3,7 @@ import threading
 from PySide6.QtCore import QObject, Signal
 
 from bot_files import app_update, updater, ytdlp_loader
+from bot_files.version import APP_NAME
 from bot_files.logger import log_returns
 from gui.core.gui_options import gui_options
 
@@ -102,7 +103,7 @@ class UpdateService(QObject):
 
     def _summary(self) -> str:
         for row in self.rows:
-            if row.name == "Song Request Bot" and row.state == "update":
+            if row.name == APP_NAME and row.state == "update":
                 return f"Version {row.latest} of the app is available"
         for row in self.rows:
             if row.name == "yt-dlp" and row.state == "staged":
