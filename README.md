@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="resources/Icons/PNG/SRBOT%20ICON%20256x256.png" alt="Wabbitio logo" width="160">
+  <img src="resources/Icons/PNG/Wabbitio%20ICON%20256x256.png" alt="Wabbitio logo" width="160">
 </p>
 
 <h1 align="center">Wabbitio</h1>
